@@ -75,15 +75,32 @@ const wordsOf = (name: string): string[] =>
  * The English words that name one room and no other: its words, less any word another room
  * of the case also has. With a "Boiler Room" and a "Luggage Room", "room" names neither;
  * "boiler" names the first. With a single "Lamp room", "room" is still that room's word.
- * A room left with no word of its own keeps all of them: nothing better can be asked of it.
+ *
+ * Two words are the same word here when the guard would hear one in the other, so "room"
+ * and "rooms" are one word: the comparison uses the guard's own matching, or a "Luggage
+ * Rooms" would leave "room" to the "Boiler Room". A room may be left with no word of its
+ * own ("Store Room" beside "Room Store", or a room called just "Room" beside another):
+ * then this is empty, and only its whole name names it (see `placeNames`).
  */
 export function ownPlaceWords(c: Pick<Names, "locations">, id: string): string[] {
   const place = c.locations.find((l) => l.id === id);
   if (!place) return [];
-  const others = new Set(c.locations.filter((l) => l.id !== id).flatMap((l) => wordsOf(l.name.en)));
-  const all = wordsOf(place.name.en);
-  const own = all.filter((w) => !others.has(w));
-  return own.length > 0 ? own : all;
+  const others = c.locations.filter((l) => l.id !== id).flatMap((l) => wordsOf(l.name.en));
+  return wordsOf(place.name.en).filter((w) => !others.some((o) => hearsWord(w, o) || hearsWord(o, w)));
+}
+
+/** A name as one phrase: lower case, single spaces. */
+const phraseOf = (name: string): string => name.trim().toLowerCase().replace(/\s+/g, " ");
+
+/**
+ * What a line may say to name a room: a word that is the room's own, or its Chinese name.
+ * A room with no word of its own is named in English only by its whole name, in order:
+ * "Store Room" is not "Room Store". A line that cannot do that is not shown, and the
+ * sentence worded by code is.
+ */
+function placeNames(c: Pick<Names, "locations">, location: { id: string; name: { en: string; zh: string } }): string[] {
+  const own = ownPlaceWords(c, location.id);
+  return [...(own.length > 0 ? own : [phraseOf(location.name.en)]), location.name.zh];
 }
 
 /** What can stand between the parts of a Chinese name that is written in parts: a space, a middle dot, a hyphen. */
@@ -355,15 +372,29 @@ const BESIDE_EN = "outside|near|nearby|beside|behind|above|below|opposite|toward
 const BEFORE_ZH = "离开|前往|走向|走出|出了|赶往|去往|去|往";
 const AFTER_ZH = "外|旁|附近|对面|隔壁|门口|楼上|楼下|后面|前面|上面|下面";
 
-/** A phrase that names a place of the case but puts the person beside it, outside it or on the way to it. Null when there is none. */
+/**
+ * A phrase that names a place of the case but puts the person beside it, outside it or on the way to it. Null when there is none.
+ *
+ * A line may mix the two languages: a Chinese sentence can carry a room's English name, and
+ * an English phrase a Chinese one. So each language's words for "beside" are tried against
+ * the room's name in both: "我在 Boiler Room 外面" and "outside 锅炉房" are caught like
+ * "outside the boiler room" and "锅炉房外".
+ */
 function displacedPhrase(c: Case, text: string): string | null {
   for (const l of c.locations) {
+    const zh = escapeRegex(l.name.zh);
     for (const word of wordsOf(l.name.en)) {
-      const found = new RegExp(`\\b(?:${BESIDE_EN})\\s+(?:of\\s+)?(?:(?:the|that|this|a|an)\\s+)?(?:[a-z]+\\s+)?${escapeRegex(word)}(?![a-z])`, "i").exec(text);
+      const en = `${escapeRegex(word)}(?:s|es|'s|’s)?(?![a-z])`;
+      const found =
+        new RegExp(`\\b(?:${BESIDE_EN})\\s+(?:of\\s+)?(?:(?:the|that|this|a|an)\\s+)?(?:[a-z]+\\s+)?${escapeRegex(word)}(?![a-z])`, "i").exec(text) ??
+        // Chinese words around the English name: 离开 Boiler Room, Boiler Room 外面.
+        new RegExp(`(?:${BEFORE_ZH})\\s*(?:the\\s+)?(?:[a-z]+\\s+)?${en}|(?<![a-z])${en}(?:\\s+[a-z]+)?\\s*的?\\s*(?:${AFTER_ZH})`, "i").exec(text);
       if (found) return found[0];
     }
-    const name = escapeRegex(l.name.zh);
-    const found = new RegExp(`(?:${BEFORE_ZH})${name}|${name}(?:${AFTER_ZH})`).exec(text);
+    const found =
+      new RegExp(`(?:${BEFORE_ZH})${zh}|${zh}(?:${AFTER_ZH})`).exec(text) ??
+      // English words before the Chinese name: outside 锅炉房.
+      new RegExp(`\\b(?:${BESIDE_EN})\\s+(?:of\\s+)?(?:(?:the|that|this|a|an)\\s+)?${zh}`, "i").exec(text);
     if (found) return found[0];
   }
   return null;
@@ -421,7 +452,7 @@ function requiredNames(c: Case, speaker: string, a: Assertion): string[][] {
   }
   if (prop.kind === "at") {
     const location = c.locations.find((l) => l.id === prop.location);
-    if (location) groups.push([...ownPlaceWords(c, location.id), location.name.zh]);
+    if (location) groups.push(placeNames(c, location));
   }
   if (prop.kind === "means") {
     const means = c.means.find((m) => m.id === prop.means);
@@ -457,7 +488,8 @@ export function guardLine(c: Case, speaker: string, accepted: readonly Assertion
   if (extra.length > 0) return fail("uncovered", extra.join(", "));
 
   const english = new Map(vocabulary(c).en.map((e) => [e.form, e.pattern]));
-  const heard = (name: string) => (HAN.test(name) ? text.includes(name) : (english.get(name)?.test(text) ?? false));
+  // A name is a word of the vocabulary, a Chinese name, or (for a room with no word of its own) a whole English name.
+  const heard = (name: string) => (HAN.test(name) ? text.includes(name) : (english.get(name)?.test(text) ?? hearsWord(name, text)));
   for (const a of accepted) {
     if (!requiredNames(c, speaker, a).every((group) => group.some(heard))) return fail("omits", a.id);
     if (a.prop.kind === "motive" && !motiveHeard(c, a.prop.motive, text)) return fail("omits", a.id);

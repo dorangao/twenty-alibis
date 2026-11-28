@@ -12,6 +12,10 @@ import { hearsWord, mentions, nameForms, ownPlaceWords, type Names } from "../ag
  * Room" are told apart by their other word, and the guard asks a line for that word (see
  * `ownPlaceWords`). Without this a writer bends names to keep "room" out of all but one of
  * them: "Furnacehall", or a room called just "Boiler".
+ *
+ * The exemption is for that literal word in both names, and for nothing the guard merely
+ * hears as it: "Luggage Rooms" beside "Boiler Room" is refused, as any two names that share
+ * a word in different forms are.
  */
 
 /** The words two rooms may both have. Each of the two must still have a word of its own. */
@@ -44,10 +48,11 @@ export function nameProblems(c: Roster): string[] {
       const b = forms[j]!;
       // A means may share a word with a place ("a key to the archive"); the guard allows for that.
       if ((a.kind === "location" && b.kind === "means") || (a.kind === "means" && b.kind === "location")) continue;
-      // Two rooms may share "room" when each has, besides it, a word no other room has. That
-      // word is what the guard asks a line for, so the shared one is left out of the comparison.
+      // Two rooms may share "room" when both names have that very word and each has, besides
+      // it, a word no other room has. That word is what the guard asks a line for, so the
+      // shared one is left out of the comparison.
       const rooms = a.kind === "location" && b.kind === "location";
-      const mayShare = (word: string) => rooms && SHARED_BY_ROOMS.has(word) && [a, b].every((f) => ownPlaceWords(c, f.id).some((w) => !SHARED_BY_ROOMS.has(w)));
+      const mayShare = (word: string) => rooms && SHARED_BY_ROOMS.has(word) && [a, b].every((f) => f.en.includes(word) && ownPlaceWords(c, f.id).length > 0);
       // Compared the way the guard matches, not word for word: it hears "collin" in "Collins".
       const shared = a.en.find((word) => !mayShare(word) && hearsWord(word, b.name.en)) ?? b.en.find((word) => !mayShare(word) && hearsWord(word, a.name.en));
       if (shared) problems.push(`"${a.name.en}" and "${b.name.en}" share the word "${shared}", so naming one would cover the other`);

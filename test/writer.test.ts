@@ -383,9 +383,72 @@ describe("two rooms may share the word room, and a line must then say which room
     expect(ownPlaceWords(c, "l-02")).toEqual(["chart"]);
     // Alone in having it, a room keeps "room".
     expect(ownPlaceWords(compiled(), "l-01")).toEqual(["lamp", "room"]);
-    // A room with no word of its own keeps them all: a case from elsewhere may be like this, and nothing better can be asked.
+    // "Room" and "Rooms" are one word to the guard, so neither room may keep it.
+    const plural = { locations: [{ id: "a", name: { en: "Luggage Rooms", zh: "行李间" } }, { id: "b", name: { en: "Boiler Room", zh: "锅炉房" } }] };
+    expect(ownPlaceWords(plural, "a")).toEqual(["luggage"]);
+    expect(ownPlaceWords(plural, "b")).toEqual(["boiler"]);
+    // A room can be left with no word of its own. Then only its whole name names it.
     const same = { locations: [{ id: "a", name: { en: "Store Room", zh: "库房" } }, { id: "b", name: { en: "Room Store", zh: "储物间" } }] };
-    expect(ownPlaceWords(same, "a")).toEqual(["store", "room"]);
+    expect(ownPlaceWords(same, "a")).toEqual([]);
+    expect(ownPlaceWords(same, "b")).toEqual([]);
+  });
+
+  /** A case built without the writer's name check, as a case brought from elsewhere would be. s-05 is in the first room at 22:20, s-01 in the second. */
+  const unchecked = (first: { en: string; zh: string }, second: { en: string; zh: string }) => {
+    const built = compiled(renameRooms({ "Lamp room": first, Gallery: second }));
+    return (speaker: "s-01" | "s-05", line: string) => guardLine(built, speaker, built.assertions.filter((a) => a.id === `a-${speaker.slice(2)}-says`), line, /\p{Script=Han}/u.test(line) ? "zh" : "en");
+  };
+
+  it("does not let a plural or a possessive slip the shared word past either check", () => {
+    // The writer's check refuses the pair, whichever comes first in the roster.
+    const a = renameRooms({ "Lamp room": { en: "Luggage Rooms", zh: "行李间" }, Gallery: { en: "Boiler Room", zh: "锅炉房" } });
+    const b = renameRooms({ "Lamp room": { en: "Boiler Room", zh: "锅炉房" }, Gallery: { en: "Luggage Rooms", zh: "行李间" } });
+    expect(nameProblems(skeletonRoster(a))).toEqual(['"Luggage Rooms" and "Boiler Room" share the word "room", so naming one would cover the other']);
+    expect(nameProblems(skeletonRoster(b))).toEqual(['"Boiler Room" and "Luggage Rooms" share the word "room", so naming one would cover the other']);
+    // And if such a case came from elsewhere, the guard still asks for the room's own word.
+    const say = unchecked({ en: "Luggage Rooms", zh: "行李间" }, { en: "Boiler Room", zh: "锅炉房" });
+    expect(say("s-01", "I was in the Boiler Room at 22:20.")).toEqual({ ok: true });
+    expect(say("s-05", "I was in the Luggage Rooms at 22:20.")).toEqual({ ok: true });
+    expect(say("s-01", "I was in the room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(say("s-05", "I was in the rooms at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(say("s-01", "I was by the room's far wall at 22:20.")).toMatchObject({ ok: false });
+    expect(say("s-05", "I was in the room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+  });
+
+  it("names a room with no word of its own only by its whole name, in order", () => {
+    // "Store Room" and "Room Store": the writer refuses the pair; a case from elsewhere may have it.
+    expect(nameProblems(skeletonRoster(renameRooms({ "Lamp room": { en: "Store Room", zh: "库房" }, Gallery: { en: "Room Store", zh: "储物间" } })))).toEqual([
+      '"Store Room" and "Room Store" share the word "store", so naming one would cover the other',
+    ]);
+    const say = unchecked({ en: "Store Room", zh: "库房" }, { en: "Room Store", zh: "储物间" });
+    expect(say("s-01", "I was in the Room Store at 22:20.")).toEqual({ ok: true });
+    expect(say("s-01", "22:20 我在储物间。")).toEqual({ ok: true });
+    expect(say("s-01", "I was in the Store Room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(say("s-05", "I was in the Store Room at 22:20.")).toEqual({ ok: true });
+    expect(say("s-05", "I was in the Room Store at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(say("s-05", "I was in the store at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+
+    // A room called just "Room" beside a "Luggage Room".
+    const bare = unchecked({ en: "Room", zh: "房间" }, { en: "Luggage Room", zh: "行李间" });
+    expect(bare("s-05", "I was in the room at 22:20.")).toEqual({ ok: true });
+    expect(bare("s-01", "I was in the Luggage Room at 22:20.")).toEqual({ ok: true });
+    expect(bare("s-01", "I was in the room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(bare("s-05", "I was in the Luggage Room at 22:20.")).toMatchObject({ ok: false, reason: "uncovered", detail: "luggage" });
+  });
+
+  it("catches beside and outside when a line mixes the two languages", () => {
+    // A Chinese sentence may carry the room's English name. In it is fine; beside it is not the statement.
+    expect(verdict("s-01", "a-01-says", "22:20 我在 Chart Room。")).toEqual({ ok: true });
+    expect(verdict("s-01", "a-01-says", "22:20 我在 Chart Room 外面。")).toMatchObject({ ok: false, reason: "displaced" });
+    expect(verdict("s-01", "a-01-says", "22:20 我在 Chart Room 的门口。")).toMatchObject({ ok: false, reason: "displaced" });
+    expect(verdict("s-01", "a-01-says", "22:20 我离开 Chart Room。")).toMatchObject({ ok: false, reason: "displaced" });
+    expect(verdict("s-01", "a-01-says", "22:20 我在chart room附近。")).toMatchObject({ ok: false, reason: "displaced" });
+    // And an English phrase may carry the Chinese name.
+    expect(verdict("s-01", "a-01-says", "At 22:20 I was outside 海图室。")).toMatchObject({ ok: false, reason: "displaced" });
+    expect(verdict("s-01", "a-01-says", "At 22:20 I was in 海图室。")).toEqual({ ok: true });
+    // Unchanged in one language.
+    expect(verdict("s-01", "a-01-says", "I was outside the Chart Room at 22:20.")).toMatchObject({ ok: false, reason: "displaced" });
+    expect(verdict("s-01", "a-01-says", "22:20 我在海图室外。")).toMatchObject({ ok: false, reason: "displaced" });
   });
 
   it("changes nothing where only one room has the word", () => {
