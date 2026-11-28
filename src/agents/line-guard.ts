@@ -95,12 +95,17 @@ const phraseOf = (name: string): string => name.trim().toLowerCase().replace(/\s
 /**
  * What a line may say to name a room: a word that is the room's own, or its Chinese name.
  * A room with no word of its own is named in English only by its whole name, in order:
- * "Store Room" is not "Room Store". A line that cannot do that is not shown, and the
- * sentence worded by code is.
+ * "Store Room" is not "Room Store". If that whole name also stands inside another room's
+ * ("Boiler Room" inside "Boiler Room 2", "Room" inside "Luggage Room"), no English wording
+ * can be told from the other room, and only the Chinese name counts. A line that cannot
+ * name its room is not shown, and the sentence worded by code is.
  */
 function placeNames(c: Pick<Names, "locations">, location: { id: string; name: { en: string; zh: string } }): string[] {
   const own = ownPlaceWords(c, location.id);
-  return [...(own.length > 0 ? own : [phraseOf(location.name.en)]), location.name.zh];
+  if (own.length > 0) return [...own, location.name.zh];
+  const whole = phraseOf(location.name.en);
+  const insideAnother = c.locations.some((l) => l.id !== location.id && hearsWord(whole, phraseOf(l.name.en)));
+  return [...(insideAnother ? [] : [whole]), location.name.zh];
 }
 
 /** What can stand between the parts of a Chinese name that is written in parts: a space, a middle dot, a hyphen. */

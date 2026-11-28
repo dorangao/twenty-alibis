@@ -428,9 +428,27 @@ describe("two rooms may share the word room, and a line must then say which room
     expect(say("s-05", "I was in the Room Store at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
     expect(say("s-05", "I was in the store at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
 
-    // A room called just "Room" beside a "Luggage Room".
+  });
+
+  it("takes no English wording for a room whose whole name stands inside another's", () => {
+    // "Boiler Room" beside "Boiler Room 2": the digit is no word, so neither has a word of its own.
+    const say = unchecked({ en: "Boiler Room 2", zh: "二号锅炉房" }, { en: "Boiler Room", zh: "锅炉房" });
+    // s-01 was in the Boiler Room. Any English line that names it also fits "Boiler Room 2", so none counts.
+    expect(say("s-01", "I was in the Boiler Room 2 at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(say("s-01", "I was in the Boiler Room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    // Its Chinese name still names it, and the other room's Chinese name is a place its statement does not name.
+    expect(say("s-01", "22:20 我在锅炉房。")).toEqual({ ok: true });
+    expect(say("s-01", "22:20 我在二号锅炉房。")).toMatchObject({ ok: false, reason: "uncovered" });
+    // s-05 was in Boiler Room 2: its whole name is in no other, so it counts, and the shorter name does not.
+    expect(say("s-05", "I was in the Boiler Room 2 at 22:20.")).toEqual({ ok: true });
+    expect(say("s-05", "I was in the Boiler Room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(say("s-05", "22:20 我在二号锅炉房。")).toEqual({ ok: true });
+    expect(say("s-05", "22:20 我在锅炉房。")).toMatchObject({ ok: false, reason: "omits" });
+
+    // A room called just "Room" beside a "Luggage Room": "the room" names neither.
     const bare = unchecked({ en: "Room", zh: "房间" }, { en: "Luggage Room", zh: "行李间" });
-    expect(bare("s-05", "I was in the room at 22:20.")).toEqual({ ok: true });
+    expect(bare("s-05", "I was in the room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(bare("s-05", "22:20 我在房间。")).toEqual({ ok: true });
     expect(bare("s-01", "I was in the Luggage Room at 22:20.")).toEqual({ ok: true });
     expect(bare("s-01", "I was in the room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
     expect(bare("s-05", "I was in the Luggage Room at 22:20.")).toMatchObject({ ok: false, reason: "uncovered", detail: "luggage" });
