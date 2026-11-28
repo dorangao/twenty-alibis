@@ -451,8 +451,11 @@ describe("what is wrong with a skeleton is known before the second request", () 
     expect(prompt).toContain('"unseen": one sentence');
     expect(prompt).toContain("even a person standing in the same room at that moment");
     expect(prompt).toContain("It is about the place, not about anyone");
+    // No example to copy: with "the lights failed, thick smoke" in the prompt, three plots of three gave those back.
+    expect(prompt).toContain("Take the reason from this setting");
+    expect(prompt).not.toMatch(/smoke|lights failed|shutter/i);
     expect(prompt).toContain("It names no person, no job or role and no room, and gives no time of day.");
-    expect(WRITER_PROMPT_ID).toBe("writer-v2");
+    expect(WRITER_PROMPT_ID).toBe("writer-v3");
   });
 
   it("refuses a reason that names a suspect, a role, a room or a time", () => {

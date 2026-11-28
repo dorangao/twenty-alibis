@@ -30,8 +30,11 @@
  * closed. Batch b (writer-b-1 to 3, Nov 25, 2026) sent six requests and all three plots
  * passed the gates of that day. They were written before plots were reordered by a private
  * salt and before a plot had to say why nobody saw the act, so they are not releasable and
- * their saved skeletons are refused by today's check. This file now runs batch c: the first
- * plots asked for under the prompt that requires that sentence.
+ * their saved skeletons are refused by today's check. Batch c (writer-c-1 to 3, Nov 28,
+ * 2026) was the first asked for under the prompt that requires that sentence: six requests,
+ * three plots accepted, and all three reasons followed the examples that prompt gave. This
+ * file now runs batch d: the same three themes, asked without examples and for a reason that
+ * belongs to the setting, so the reasons can be read side by side with batch c's.
  */
 import { parseRunArgs } from "../src/run-args";
 import { createRuntime } from "../src/runtime";
@@ -44,9 +47,9 @@ import { both, say } from "./say";
 const TRIAL_ENVELOPE = "local";
 const config: TrialConfig = {
   attempts: [
-    { id: "writer-c-1", theme: "a glassworks on the night the furnace is relit" },
-    { id: "writer-c-2", theme: "a mountain railway hotel cut off by a rockslide" },
-    { id: "writer-c-3", theme: "an island cannery on the last night of the season" },
+    { id: "writer-d-1", theme: "a glassworks on the night the furnace is relit" },
+    { id: "writer-d-2", theme: "a mountain railway hotel cut off by a rockslide" },
+    { id: "writer-d-3", theme: "an island cannery on the last night of the season" },
   ],
   suspects: 20,
   rooms: 6,
