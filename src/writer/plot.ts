@@ -166,7 +166,7 @@ export function skeletonMessages(brief: SkeletonBrief): ChatMessage[] {
         "- Every Chinese name is an ordinary Chinese name of two or three characters: a surname and a given name, written as one word with no space. It is the person's own Chinese name, not the English name spelled out in Chinese sounds.",
         "- No two Chinese names share two characters in a row, and no Chinese name contains a room's Chinese name.",
         "- No person's English name appears inside a room's name or another person's name.",
-        "- Room names are distinct words too: no two rooms share a word.",
+        "- Room names are ordinary names written the normal way, with a space between the words: never two words run together, and never a describing word left standing alone where the name needs \"Room\" after it. Two or more rooms may end in the word \"Room\". Apart from \"Room\", no two rooms share a word.",
         "- A role never contains a person's name.",
       ].join("\n"),
     },

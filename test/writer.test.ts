@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { guardLine, nameForms } from "../src/agents/line-guard";
+import { guardLine, nameForms, ownPlaceWords } from "../src/agents/line-guard";
 import { renderAssertion } from "../src/agents/render";
 import { recallResult, recallTool, suspectSystemMessages } from "../src/agents/suspect-prompt";
 import { startingHeld } from "../src/case/access";
@@ -17,7 +17,7 @@ import { lighthousePeople, lighthouseSkeleton } from "../src/writer/fixtures/lig
 import { NO_MOTIVE, peopleRequestSchema, plotIds, skeletonMessages, skeletonRequestSchema, SkeletonSchema, type People, type Skeleton } from "../src/writer/plot";
 import { nameProblems, roleNotes } from "../src/writer/names";
 import { assessQuality, MIN_SHORTLIST } from "../src/writer/quality";
-import { skeletonProblems, unseenProblems } from "../src/writer/skeleton";
+import { skeletonProblems, skeletonRoster, unseenProblems } from "../src/writer/skeleton";
 import { WRITER_PROMPT_ID, writeCase, type ReplyRecord } from "../src/writer/write";
 
 const compiled = (skeleton: Skeleton = lighthouseSkeleton, people: People = lighthousePeople): Case => {
@@ -319,6 +319,91 @@ describe("names are checked with the line guard's own word rules", () => {
   });
 });
 
+describe("two rooms may share the word room, and a line must then say which room", () => {
+  /** The lighthouse with some rooms renamed, doors and all. */
+  const renameRooms = (names: Record<string, { en: string; zh: string }>): Skeleton => ({
+    ...lighthouseSkeleton,
+    rooms: lighthouseSkeleton.rooms.map((r) => ({ name: names[r.name.en] ?? r.name, doors: r.doors.map((d) => names[d]?.en ?? d) })),
+  });
+  /** The gallery renamed, so that two rooms are called "… room". */
+  const renamed = (en: string, zh: string): Skeleton => renameRooms({ Gallery: { en, zh } });
+  const brief = { theme: "a lighthouse during a storm", suspects: 20, rooms: 5 };
+  const two = renamed("Chart Room", "海图室");
+  const c = compiled(two);
+  const said = (id: string) => c.assertions.filter((a) => a.id === id);
+  const verdict = (speaker: string, id: string, line: string) => guardLine(c, speaker, said(id), line, /\p{Script=Han}/u.test(line) ? "zh" : "en");
+
+  it("accepts a plot with a Lamp room and a Chart Room, through every gate", () => {
+    expect(skeletonProblems(two, brief)).toEqual([]);
+    expect(checkCase(c).reasons).toEqual([]);
+    expect(assessQuality(c).problems).toEqual([]);
+    // The skeleton that was refused for this: a Boiler Room and a Luggage Room.
+    const hotel = renameRooms({ Gallery: { en: "Boiler Room", zh: "锅炉房" }, "Lamp room": { en: "Luggage Room", zh: "行李间" } });
+    expect(skeletonProblems(hotel, brief)).toEqual([]);
+  });
+
+  it("still refuses rooms that cannot be told apart", () => {
+    // A room called just "Room" has no word of its own beside a "Lamp room".
+    expect(nameProblems(skeletonRoster(renamed("Room", "房间")))).toEqual(['"Lamp room" and "Room" share the word "room", so naming one would cover the other']);
+    // Any other shared word is refused as before.
+    expect(skeletonProblems(renamed("Lamp Store", "灯具库"), brief)).toEqual(['"Lamp room" and "Lamp Store" share the word "lamp", so naming one would cover the other']);
+    expect(skeletonProblems(renamed("Lamp Room Annex", "附楼"), brief)).toEqual(['"Lamp room" and "Lamp Room Annex" share the word "lamp", so naming one would cover the other']);
+    // And "room" is shared between rooms only: a person may not have it.
+    expect(nameProblems(skeletonRoster(rename(3, { en: "Delphine Room", zh: "马黛芬" })))).toContain('"Delphine Room" and "Lamp room" share the word "room", so naming one would cover the other');
+  });
+
+  it("holds an alibi to the room's own word, in both languages", () => {
+    // s-01 was in the Chart Room at 22:20 and says so.
+    expect(said("a-01-says")[0]!.prop).toMatchObject({ kind: "at", subject: "s-01", slot: "22:20", location: "l-02" });
+    expect(verdict("s-01", "a-01-says", "I was in the Chart Room at 22:20.")).toEqual({ ok: true });
+    expect(verdict("s-01", "a-01-says", "Chart, 22:20. I was reading the tide tables.")).toEqual({ ok: true });
+    expect(verdict("s-01", "a-01-says", "22:20 我在海图室。")).toEqual({ ok: true });
+    // "The room" does not say which room: the statement has not been made.
+    expect(verdict("s-01", "a-01-says", "I was in the room at 22:20.")).toMatchObject({ ok: false, reason: "omits", detail: "a-01-says" });
+    expect(verdict("s-01", "a-01-says", "22:20 我在房间里。")).toMatchObject({ ok: false, reason: "omits", detail: "a-01-says" });
+    // The other room is a place the statement does not name.
+    expect(verdict("s-01", "a-01-says", "I was in the Lamp room at 22:20.")).toMatchObject({ ok: false, reason: "uncovered", detail: "lamp" });
+    expect(verdict("s-01", "a-01-says", "22:20 我在灯室。")).toMatchObject({ ok: false, reason: "uncovered", detail: "灯室" });
+    // The same from the other side: s-05 was in the Lamp room.
+    expect(verdict("s-05", "a-05-says", "I was in the Lamp room at 22:20.")).toEqual({ ok: true });
+    expect(verdict("s-05", "a-05-says", "I was in the room at 22:20.")).toMatchObject({ ok: false, reason: "omits" });
+    expect(verdict("s-05", "a-05-says", "I was in the Chart Room at 22:20.")).toMatchObject({ ok: false, reason: "uncovered", detail: "chart" });
+  });
+
+  it("passes every sentence code words, for every suspect, in both languages", () => {
+    for (const s of c.suspects) {
+      for (const a of said(`a-${s.id.slice(2)}-says`)) {
+        for (const lang of ["en", "zh"] as const) expect(guardLine(c, s.id, [a], renderAssertion(c, s.id, a, lang), lang), `${s.id} ${lang}`).toEqual({ ok: true });
+      }
+    }
+  });
+
+  it("gives each room the words that are its own", () => {
+    expect(ownPlaceWords(c, "l-01")).toEqual(["lamp"]);
+    expect(ownPlaceWords(c, "l-02")).toEqual(["chart"]);
+    // Alone in having it, a room keeps "room".
+    expect(ownPlaceWords(compiled(), "l-01")).toEqual(["lamp", "room"]);
+    // A room with no word of its own keeps them all: a case from elsewhere may be like this, and nothing better can be asked.
+    const same = { locations: [{ id: "a", name: { en: "Store Room", zh: "库房" } }, { id: "b", name: { en: "Room Store", zh: "储物间" } }] };
+    expect(ownPlaceWords(same, "a")).toEqual(["store", "room"]);
+  });
+
+  it("changes nothing where only one room has the word", () => {
+    // The released lighthouse has one "… room". There "the room" still names it, as before.
+    const one = compiled();
+    const lamp = one.assertions.filter((a) => a.id === "a-05-says");
+    expect(guardLine(one, "s-05", lamp, "I was in the room at 22:20.", "en")).toEqual({ ok: true });
+    expect(guardLine(one, "s-05", lamp, "I was in the lamp room at 22:20.", "en")).toEqual({ ok: true });
+  });
+
+  it("asks the writer for ordinary room names and gives no name to copy", () => {
+    const prompt = skeletonMessages(brief).at(-1)!.content;
+    expect(prompt).toContain('Two or more rooms may end in the word "Room". Apart from "Room", no two rooms share a word.');
+    expect(prompt).toContain("never two words run together");
+    expect(prompt).not.toMatch(/Boiler|Luggage|Furnace/);
+  });
+});
+
 describe("nothing a suspect or a player sees depends on who did it", () => {
   // The same plot twice: once Cormac Brandt did it, once Aldric Varga did, and the two swap where they were.
   const a = lighthousePeople.suspects.find((s) => s.id === "s-01")!;
@@ -455,7 +540,7 @@ describe("what is wrong with a skeleton is known before the second request", () 
     expect(prompt).toContain("Take the reason from this setting");
     expect(prompt).not.toMatch(/smoke|lights failed|shutter/i);
     expect(prompt).toContain("It names no person, no job or role and no room, and gives no time of day.");
-    expect(WRITER_PROMPT_ID).toBe("writer-v3");
+    expect(WRITER_PROMPT_ID).toBe("writer-v4");
   });
 
   it("refuses a reason that names a suspect, a role, a room or a time", () => {

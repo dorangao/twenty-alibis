@@ -24,8 +24,9 @@ import { skeletonProblems } from "./skeleton";
 /**
  * v2: the skeleton must say why nobody saw the act (`victim.unseen`). A skeleton saved under v1 has no such sentence and is refused.
  * v3: the same, asked without examples and for a reason that belongs to the setting. A v2 skeleton has the sentence and is still read.
+ * v4: rooms may share the word "Room", and are asked for as ordinary names. Earlier skeletons are still read.
  */
-export const WRITER_PROMPT_ID = "writer-v3";
+export const WRITER_PROMPT_ID = "writer-v4";
 /** Output limits per request, reasoning included. */
 // A twenty-person skeleton measured 3,900 to 5,100 output tokens, more than half of it reasoning.
 export const SKELETON_OUTPUT_TOKENS = 8_000;

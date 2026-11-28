@@ -71,6 +71,21 @@ const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wordsOf = (name: string): string[] =>
   (name.toLowerCase().match(/[a-z]+/g) ?? []).filter((w) => w.length >= 3 && !FUNCTION_WORDS.has(w));
 
+/**
+ * The English words that name one room and no other: its words, less any word another room
+ * of the case also has. With a "Boiler Room" and a "Luggage Room", "room" names neither;
+ * "boiler" names the first. With a single "Lamp room", "room" is still that room's word.
+ * A room left with no word of its own keeps all of them: nothing better can be asked of it.
+ */
+export function ownPlaceWords(c: Pick<Names, "locations">, id: string): string[] {
+  const place = c.locations.find((l) => l.id === id);
+  if (!place) return [];
+  const others = new Set(c.locations.filter((l) => l.id !== id).flatMap((l) => wordsOf(l.name.en)));
+  const all = wordsOf(place.name.en);
+  const own = all.filter((w) => !others.has(w));
+  return own.length > 0 ? own : all;
+}
+
 /** What can stand between the parts of a Chinese name that is written in parts: a space, a middle dot, a hyphen. */
 const NAME_SEPARATORS = /[\s·•‧・\-]+/u;
 
@@ -393,6 +408,9 @@ function coveredText(c: Case, speaker: string, accepted: readonly Assertion[]): 
 /**
  * What a line must name to count as making a statement: its place or its object, and its
  * subject when the statement is about someone else. Each group needs one name heard.
+ *
+ * A place is named by a word that is its own. "I was in the room" does not say which room
+ * when two rooms are called "… Room", so it does not make a statement about either.
  */
 function requiredNames(c: Case, speaker: string, a: Assertion): string[][] {
   const groups: string[][] = [];
@@ -403,7 +421,7 @@ function requiredNames(c: Case, speaker: string, a: Assertion): string[][] {
   }
   if (prop.kind === "at") {
     const location = c.locations.find((l) => l.id === prop.location);
-    if (location) groups.push([...wordsOf(location.name.en), location.name.zh]);
+    if (location) groups.push([...ownPlaceWords(c, location.id), location.name.zh]);
   }
   if (prop.kind === "means") {
     const means = c.means.find((m) => m.id === prop.means);
