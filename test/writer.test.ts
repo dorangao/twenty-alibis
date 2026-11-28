@@ -450,19 +450,32 @@ describe("what is wrong with a skeleton is known before the second request", () 
     const prompt = skeletonMessages(brief).at(-1)!.content;
     expect(prompt).toContain('"unseen": one sentence');
     expect(prompt).toContain("even a person standing in the same room at that moment");
-    expect(prompt).toContain("It names no person and no room, and gives no clock time.");
+    expect(prompt).toContain("It is about the place, not about anyone");
+    expect(prompt).toContain("It names no person, no job or role and no room, and gives no time of day.");
     expect(WRITER_PROMPT_ID).toBe("writer-v2");
   });
 
-  it("refuses a reason that names a person, a room or a time", () => {
+  it("refuses a reason that names a suspect, a role, a room or a time", () => {
     const unseen = (en: string, zh: string): Skeleton => ({ ...lighthouseSkeleton, victim: { ...lighthouseSkeleton.victim, unseen: { en, zh } } });
     expect(unseenProblems(lighthouseSkeleton)).toEqual([]);
     // A room is heard only in its whole name: "the lamp" and "the room" are not the "Lamp room".
     expect(unseenProblems(unseen("The lamp had gone out and the room was dark.", "灯灭了，屋里很黑。"))).toEqual([]);
     // The reason is written before anyone is the culprit: a person in it would be a fact code does not hold.
     expect(skeletonProblems(unseen("Cormac had put out the lamp.", "灯被柏康默熄了。"), brief)).toEqual([
-      'the reason nobody saw the act names a person (cormac, 柏康, 康默, 柏康默): "Cormac had put out the lamp." / “灯被柏康默熄了。”',
+      'the reason nobody saw the act names a suspect (cormac, 柏康, 康默, 柏康默): "Cormac had put out the lamp." / “灯被柏康默熄了。”',
     ]);
+    // A role one person holds names that person. Cormac Brandt is the only assistant keeper, and he did it.
+    // "Keeper" is a listed role too and is said whole inside "assistant keeper", so both are reported.
+    expect(skeletonProblems(unseen("The blackout hid the assistant keeper's face as the assistant keeper struck.", "停电时一片漆黑，看不见动手的看守助手的脸。"), brief)).toEqual([
+      'the reason nobody saw the act names a suspect\'s role (Keeper, Assistant keeper): "The blackout hid the assistant keeper\'s face as the assistant keeper struck." / “停电时一片漆黑，看不见动手的看守助手的脸。”',
+    ]);
+    // A listed name counts in whichever language field it stands: an English role or room inside the Chinese sentence too.
+    expect(skeletonProblems(unseen("It was dark.", "当时 Cook 背对着门，Gallery 里很黑。"), brief)).toEqual([
+      'the reason nobody saw the act names a suspect\'s role (Cook): "It was dark." / “当时 Cook 背对着门，Gallery 里很黑。”',
+      'the reason nobody saw the act names a room (Gallery), and the room of the death is not chosen yet: "It was dark." / “当时 Cook 背对着门，Gallery 里很黑。”',
+    ]);
+    // The victim is public and is named in the same paragraph: naming the victim points at nobody.
+    expect(unseenProblems(unseen("The lamp went out as Mr. Hale fell.", "何先生倒下时灯灭了。"))).toEqual([]);
     // Nor is the room chosen yet: the death may happen in another.
     expect(skeletonProblems(unseen("The lamp room was dark.", "当时很黑。"), brief)).toEqual([
       'the reason nobody saw the act names a room (Lamp room), and the room of the death is not chosen yet: "The lamp room was dark." / “当时很黑。”',
@@ -473,6 +486,20 @@ describe("what is wrong with a skeleton is known before the second request", () 
     expect(skeletonProblems(unseen("The lamp went out at 22:20.", "十点二十分灯灭了。"), brief)).toEqual([
       'the reason nobody saw the act gives a time (10:20 pm, 10:20): "The lamp went out at 22:20." / “十点二十分灯灭了。”',
     ]);
+    // "One" is an hour when the half of the day is said with it, in either language; "at one point" is not a time, nor is 一点 "a little".
+    expect(skeletonProblems(unseen("At one in the morning the lights went out.", "灯都灭了。"), brief)).toEqual([
+      'the reason nobody saw the act gives a time (1:00): "At one in the morning the lights went out." / “灯都灭了。”',
+    ]);
+    expect(skeletonProblems(unseen("The lights went out.", "凌晨一点灯都灭了。"), brief)).toEqual(['the reason nobody saw the act gives a time (1:00): "The lights went out." / “凌晨一点灯都灭了。”']);
+    expect(unseenProblems(unseen("At one point the lights went out.", "屋里一点光也没有。"))).toEqual([]);
+    expect(unseenProblems(unseen("The lights failed at midnight.", "灯都灭了。"))).toEqual(['the reason nobody saw the act gives a time (0:00, 0:00 am): "The lights failed at midnight." / “灯都灭了。”']);
+  });
+
+  it("refuses an ordinary word that is also a whole room name, and says so", () => {
+    // The safe side: with a room called "Passage", "the passage of light" reads as the room. It costs a rewrite now and then.
+    const rooms = lighthouseSkeleton.rooms.map((r) => (r.name.en === "Gallery" ? { ...r, name: { en: "Passage", zh: "过道" } } : { ...r, doors: r.doors.map((d) => (d === "Gallery" ? "Passage" : d)) }));
+    const fair: Skeleton = { ...lighthouseSkeleton, rooms, victim: { ...lighthouseSkeleton.victim, unseen: { en: "The smoke blocked the passage of light.", zh: "浓烟挡住了光。" } } };
+    expect(skeletonProblems(fair, brief)).toEqual(['the reason nobody saw the act names a room (Passage), and the room of the death is not chosen yet: "The smoke blocked the passage of light." / “浓烟挡住了光。”']);
   });
 
   it("refuses a role or a manner that names a person", () => {
@@ -625,7 +652,9 @@ describe("the writer: two requests, then code", () => {
     const cut: Skeleton = { ...lighthouseSkeleton, rooms: lighthouseSkeleton.rooms.map((r) => (r.name.en === "Boathouse" ? { ...r, doors: [] } : { ...r, doors: r.doors.filter((d) => d !== "Boathouse") })) };
     const named: Skeleton = { ...lighthouseSkeleton, suspects: lighthouseSkeleton.suspects.map((s, i) => (i === 3 ? { ...s, name: { en: "May Linden", zh: "林梅" } } : s)) };
     const pointed: Skeleton = { ...lighthouseSkeleton, victim: { ...lighthouseSkeleton.victim, unseen: { en: "The gallery was dark.", zh: "当时很黑。" } } };
+    const byRole: Skeleton = { ...lighthouseSkeleton, victim: { ...lighthouseSkeleton.victim, unseen: { en: "The blackout hid the assistant keeper's face.", zh: "停电时一片漆黑。" } } };
     for (const [skeleton, askFor, reason] of [
+      [byRole, brief, 'the reason nobody saw the act names a suspect\'s role (Keeper, Assistant keeper): "The blackout hid the assistant keeper\'s face." / “停电时一片漆黑。”'],
       [pointed, brief, 'the reason nobody saw the act names a room (Gallery), and the room of the death is not chosen yet: "The gallery was dark." / “当时很黑。”'],
       [lighthouseSkeleton, { ...brief, rooms: 6 }, "the skeleton has 5 rooms; 6 were asked for"],
       [cut, brief, 'room "Boathouse" cannot be reached from "Lamp room" through any doors'],
@@ -754,6 +783,12 @@ describe("the writer: two requests, then code", () => {
     expect(stale).toMatchObject({ accepted: false, failedAt: "skeleton", requests: 0 });
     expect(stale.reasons[0]).toContain("skeleton: victim.unseen");
     expect(old.provider.dispatched).toBe(0);
+
+    // And one whose reason points at a suspect by role.
+    const role = setup([json(lighthousePeople)]);
+    const pointing = { ...lighthouseSkeleton, victim: { ...lighthouseSkeleton.victim, unseen: { en: "The blackout hid the assistant keeper's face.", zh: "停电时一片漆黑。" } } };
+    expect(await writeCase({ metered: role.metered, attemptId: "w-1", brief, skeleton: pointing })).toMatchObject({ accepted: false, failedAt: "skeleton", requests: 0 });
+    expect(role.provider.dispatched).toBe(0);
   });
 
   it("gives each request room for its reasoning", async () => {

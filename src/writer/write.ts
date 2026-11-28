@@ -123,7 +123,8 @@ export interface WriteArgs {
 /**
  * Everything code can tell about a skeleton before the second request: it has the right
  * shape, the right number of people and rooms, rooms that connect, names the line guard
- * can tell apart, and a reason why nobody saw the act that names no person, room or time.
+ * can tell apart, and a reason why nobody saw the act that names no suspect, role, room or
+ * time in a form code recognizes (see `unseenProblems`).
  * Surplus suspects are dropped here, where no answer exists yet; too few is
  * a refusal. A new reply and a saved one go through this same check.
  */
