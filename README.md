@@ -34,12 +34,13 @@ Every model call in this project is `muse-ember-1.0`. It does three jobs, and co
 | **Case writer** | Writes a 20-person plot in two requests: the setting and people, then what happened | Builds all the evidence, then lets the validator, the solver and a quality gate decide whether the case is kept |
 | **Detective** | Plays a case as a player would: one action a turn, chosen from what is open, in a strict schema | Runs the same game and the same scorer a player gets; a case counts as agent-solved only on a "solved" verdict |
 
-What the runs so far showed. Each line is a measurement from a small batch, between Nov 25 and 27, 2026; none of them is a rate.
+What the runs so far showed. Each line is a measurement from a small batch, between Nov 25 and 28, 2026; none of them is a rate.
 
 | What | Measured |
 |---|---|
 | One typed question: two requests, choose the topic, then answer | $0.00031 and about 1.7 seconds in the first batch; $0.00032 to $0.00045, average $0.00040, in the later batch with the in-character prompt |
 | Writing one 20-suspect case that every gate accepted: two requests | $0.0031 to $0.0040; 11 to 14 seconds for the three that were timed |
+| The same once a plot also had to say why nobody saw the act: three plots, run once | 3 of 3 accepted, each with a reason that code let through. $0.0036 to $0.0046 a case, 14 to 18 seconds |
 | The detective's own requests for one game played to a solved verdict | $0.0022, $0.0039 and $0.0057, in 6, 7 and 9 turns. The suspects' model was off in these games, and the cases had been written earlier: neither is in these figures |
 | The same three model-written cases, one detective game each under the final rules | 3 of 3 solved |
 | Lines told to "say it your way, add no fact" | of seven lines read, seven were in character with no added time, place, object or person |
@@ -58,7 +59,7 @@ What these runs do not show, and what the design does about it:
 - **The detective depends on how it is asked.** On the same three cases it solved none in the first setting, where two games ended on replies cut off at the output limit and one accused the right person too early; two after the limit was raised and the rules reworded, both at once; and all three once the rules of proof said plainly what a room's record does and does not show. Which change did what was not separated. It also asks more than it needs to: one to three questions a game that open nothing.
 - **Generated Chinese reads like a translation** in places. The game's own words, the rules and the notebook are written by hand in both languages.
 - **Gossip was measured for form, not for sense.** All 24 choices could be used; whether a speaker told the person that character would tell was not judged, and no reason was asked for. The first person offered was picked 10 times of 24, where an even spread would be 6, and one person was picked 5 of the 7 times they were offered. With 24 choices either may be chance. At the lowest effort, 2,569 of the 2,927 output tokens were still reasoning.
-- **The writer's figures are from before one rule was added.** A plot must now say, in one sentence, why nobody saw the act done, because other people may be in the room when the victim dies. Code checks that the sentence is there in both languages, and refuses one in which it recognizes a suspect's name, a suspect's listed role or a room's whole name, in either language, or a time in a form it reads (22:20, nine o'clock, at one in the morning, midnight). That is all code sees: a reason can still point at someone in words it does not know, so whether a reason is fair, and whether it is any good, is read by a person before a case is released. The plots behind the figures above were written before the rule and have no such sentence: built again today they are refused. No plot has been written by the model under the rule yet, so how often it gives a usable reason, and what that does to the price of an accepted case, is not known.
+- **The reason nobody saw the act is checked for form, not for sense.** A plot must say, in one sentence, why nobody saw the act done, because other people may be in the room when the victim dies. Code checks that the sentence is there in both languages, and refuses one in which it recognizes a suspect's name, a suspect's listed role or a room's whole name, in either language, or a time in a form it reads (22:20, nine o'clock, at one in the morning, midnight). That is all code sees: a reason can still point at someone in words it does not know, so whether a reason is fair, and whether it is any good, is read by a person before a case is released. The first three plots written under the rule each gave a reason code let through, and in each of them two people besides the culprit were in the room. All three reasons follow the examples in the prompt: thick smoke twice, the lights failing once. Three plots are not a rate, and at this point a set of cases from this prompt would read alike. The earlier plots in the table were written before the rule and have no such sentence: built again today they are refused.
 - These are a handful of runs. They say what happened, not how often it will.
 
 本项目里每一次模型调用都是 `muse-ember-1.0`。它做三件事，每一件都由代码检查。
@@ -69,12 +70,13 @@ What these runs do not show, and what the design does about it:
 | **案件作者** | 用两次请求写出一个 20 人的剧情：先写场景和人物，再写发生了什么 | 生成全部证据，再由校验器、求解器和质量关决定是否保留 |
 | **侦探** | 像玩家一样玩一个案件：每回合一个行动，只能从当前开放的选项里选，按严格的格式回答 | 走的是玩家的同一套游戏和同一个判分器；只有判为"已破解"才算智能体破案 |
 
-目前的实测结果。每一行都来自 2026 年 11 月 25 日至 27 日的小批量运行，都不是比率。
+目前的实测结果。每一行都来自 2026 年 11 月 25 日至 28 日的小批量运行，都不是比率。
 
 | 项目 | 实测 |
 |---|---|
 | 用自己的话问一个问题：两次请求，先选话题，再回答 | 第一批：$0.00031，约 1.7 秒；之后用带角色口吻的提示词那一批：$0.00032 到 $0.00045，平均 $0.00040 |
 | 写出一个通过所有检查的 20 人案件：两次请求 | $0.0031 到 $0.0040；其中计了时的三个用了 11 到 14 秒 |
+| 同样的事，在剧情还必须说明“为什么没人看见作案”之后：三个剧情，只运行了一次 | 3 个全部通过，每个都带一句代码放行的理由。每个案件 $0.0036 到 $0.0046，用时 14 到 18 秒 |
 | 侦探把一局玩到"已破解"，只算侦探自己的请求 | $0.0022、$0.0039 和 $0.0057，分别用了 6、7、9 回合。这几局里嫌疑人的模型是关闭的，案件也是之前写好的：这两项都不在这些数字里 |
 | 同样三个模型写的案件，按最终规则各由侦探玩一局 | 3 个全部破解 |
 | 要求"用你的方式说，不要添加事实"的台词 | 读过的七句里，七句都符合角色，没有多出时间、地点、物品或人物 |
@@ -93,7 +95,7 @@ What these runs do not show, and what the design does about it:
 - **侦探的表现取决于怎么问它。** 同样三个案件：第一种设置下一个都没破，其中两局是回复在输出上限处被截断，一局是过早指认了正确的人；同时提高上限并改写规则之后破了两个；把证明规则里“房间记录说明什么、不说明什么”写清楚之后三个全破。哪一项改动起了什么作用，没有分开测。它问得也比需要的多：每局有一到三个问题没有打开任何新东西。
 - **生成的中文有些地方读起来像翻译。** 游戏自己的文字、规则和笔记本是用两种语言手写的。
 - **私下交谈测的是形式，不是合不合情理。** 24 次选择都可用；说话者选的是不是这个角色会去告诉的人，没有评判，也没有要求给出理由。排在第一位的候选人被选中 10 次（共 24 次），平均分布应是 6 次；有一个人 7 次出现在候选里，被选中 5 次。只有 24 次选择，这两点都可能是偶然。在最低推理强度下，2,927 个输出 token 里仍有 2,569 个是推理。
-- **案件作者的数字是在加上一条规则之前测的。** 现在剧情必须用一句话说明为什么没有人看见作案，因为死者遇害时屋里可能还有别人。代码检查这句话是否存在、是否两种语言都有，并拒绝它能认出下列内容的理由：嫌疑人的名字、名单上嫌疑人的身份、房间的完整名称（中英文都算），或者它读得出的时间写法（22:20、九点、凌晨一点、午夜）。代码能看到的只有这些：理由仍然可能用它不认识的说法指向某个人，所以理由公不公平、好不好，要在案件发布之前由人来读。上面那些数字背后的剧情写在这条规则之前，里面没有这句话：今天重新生成会被拒绝。模型还没有在这条规则下写过剧情，所以它有多少次能给出可用的理由、这会让一个通过检查的案件贵多少，都还不知道。
+- **“为什么没人看见”这句理由，查的是形式，不是合不合情理。** 剧情必须用一句话说明为什么没有人看见作案，因为死者遇害时屋里可能还有别人。代码检查这句话是否存在、是否两种语言都有，并拒绝它能认出下列内容的理由：嫌疑人的名字、名单上嫌疑人的身份、房间的完整名称（中英文都算），或者它读得出的时间写法（22:20、九点、凌晨一点、午夜）。代码能看到的只有这些：理由仍然可能用它不认识的说法指向某个人，所以理由公不公平、好不好，要在案件发布之前由人来读。在这条规则下写出的头三个剧情，每个都给出了代码放行的理由，而且每个案发时屋里除了凶手都还有两个人。三句理由都跟着提示词里的例子走：两次是浓烟，一次是灯灭了。三个剧情不是比率；照现在这样，用这份提示词写出的一批案件读起来会很像。表里更早的剧情写在这条规则之前，里面没有这句话：今天重新生成会被拒绝。
 - 这只是少量运行，说明的是发生过什么，不是会有多经常发生。
 
 ## What is here now · 目前已有
@@ -162,7 +164,7 @@ Gossip only adds ways to reach statements the player could already reach, each f
 
 Every game started in the browser has gossip, and so has the terminal game with `--gossip`. In the browser a round runs by itself as soon as it is due, and a panel lists who has spoken with whom. On a server, a round is written down as closed and empty before its first request goes out: if the server is lost in the middle, the game stands with that round over, the page says it did not finish, and its requests are never sent again. What such a round cost, if anything, only the spend guard's own count knows; the page counts it as one unfinished thing.
 
-Gossip with the model on has been run once, as a trial, on Nov 27, 2026: three rounds on the lighthouse, 24 requests, each sent once, ever ([`src/trial/gossip-trial.ts`](src/trial/gossip-trial.ts); `npm run trial:gossip -- --plan` lists every request and sends nothing). All 24 replies were a usable choice and the three rounds cost $0.0023 together; the table near the top has the rest. The trial is closed now: its ids are in the spend store, so a second run sends nothing. Gossip with the model on has not been played by a person yet, and the deployed game runs it with code choosing. What a request will be billed is not known before it is sent, because the API limits output and not billed input, so the trial keeps two limits apart, both set by the person who runs it: a stop against its own estimate of each request, which keeps an ordinary run small and bounds nothing, and a bound counted in the spend guard's full hold for every request in flight or unresolved, which is the one that limits the bill. The self-play detective plays without it, and a replay of one of its games is shown without it, as it was played.
+Gossip with the model on has been run once, as a trial, on Nov 27, 2026: three rounds on the lighthouse, 24 requests, each sent once, ever ([`src/trial/gossip-trial.ts`](src/trial/gossip-trial.ts); `npm run trial:gossip -- --plan` lists every request and sends nothing). All 24 replies were a usable choice and the three rounds cost $0.0023 together; the table near the top has the rest. The trial is closed now: its ids are in the spend store, so a second run sends nothing. A person has played gossip with the model on once, in a terminal game of the lighthouse: two rounds, 16 choices, all of them usable, $0.0017 together. The deployed game runs gossip with code choosing. What a request will be billed is not known before it is sent, because the API limits output and not billed input, so the trial keeps two limits apart, both set by the person who runs it: a stop against its own estimate of each request, which keeps an ordinary run small and bounds nothing, and a bound counted in the spend guard's full hold for every request in flight or unresolved, which is the one that limits the bill. The self-play detective plays without it, and a replay of one of its games is shown without it, as it was played.
 
 开启"私下交谈"的一局里，每用掉四次行动，在场的人就会私下谈一轮，最多三轮（案件自带的话题和可查看项不到八个时，比如手写案件，改为每两次行动一轮）。真相不变，每个人自己的说法也不变；变的只是谁能转述谁的话。谁开口、转述哪一句、可以告诉哪几个人，都由代码决定：每轮最多八人依次开口，各转述自己的一句陈述，而且只能是此刻玩家本来就问得到的那一句；每人有至多四个还没听过这句话的人可选。模型开启时，由开口者的智能体从中选一个人，它只做这一件事：有两个以上的人可选时，每人一次最低推理强度的 Muse Ember 请求，同时最多四个，回复必须指明一个字母；只剩一个人可告诉时不问模型，由代码告诉那个人，不发送请求；它看到的是公开案情、自己的口吻、自己的说法和候选人的名字，看不到任何隐藏的真相。回复不是候选字母、被截断，或者请求被额度守卫拒绝，就谁也不告诉：开局时模型是开着的一局里，代码不会替它免费选人。开局时模型就关着的一局里，由代码告诉第一个候选人，不发送任何请求。玩家只会被告知谁找谁谈过，不会被告知谈了什么；听的人会多出一个话题"某某跟你说了什么？"，问它要用一次行动，不发送请求，得到的是那个人的陈述，注明出处，由代码写成。转述也只是陈述，不能证明任何事：它能打开那句陈述能打开的东西，记录可以与它矛盾，经由转述传到玩家耳中的谎言也算"听到了"，但指认仍然只凭记录。
 
@@ -170,7 +172,7 @@ Gossip with the model on has been run once, as a trial, on Nov 27, 2026: three r
 
 在浏览器里开始的每一局都带私下交谈，终端游戏加上 `--gossip` 也是。浏览器里，一轮到点就自动进行，页面上有一栏列出谁找谁谈过。在服务器上，一轮在发出第一个请求之前，就先被记成"已结束、无人传话"：如果服务器中途丢失，这一局就停在这一轮已经结束的状态，页面会说明它没有完成，它的请求也不会再发一次。这样的一轮如果产生了费用，只有额度守卫自己的计数知道；页面把它算作一项"未完成"。
 
-开启模型的私下交谈已经作为试验运行过一次，时间是 2026 年 11 月 27 日：在灯塔案上跑三轮，共 24 个请求，每个只发一次（[`src/trial/gossip-trial.ts`](src/trial/gossip-trial.ts)；`npm run trial:gossip -- --plan` 会列出每个请求，但不发送任何内容）。24 个回复全部是可用的选择，三轮一共花了 $0.0023；其余数字见靠近开头的表格。试验现在已经结束：它的请求编号都在额度存储里，再运行一次不会发送任何内容。开启模型的私下交谈还没有由真人玩过；部署的游戏里，告诉谁由代码决定。一个请求会被计多少费，发送之前无法确知，因为接口只限制输出、不限制计费的输入；所以试验把两个限额分开，都由运行它的人设定：一条停止线，对照试验自己对每个请求的估计，它让正常的运行保持很小，但不构成上限；一个硬上限，按额度守卫为每个在途或结果不明的请求保留的全额来计算，真正限制账单的是它。自我对弈的侦探不带私下交谈；它的对局做成回放时也不带，和当时玩的一样。
+开启模型的私下交谈已经作为试验运行过一次，时间是 2026 年 11 月 27 日：在灯塔案上跑三轮，共 24 个请求，每个只发一次（[`src/trial/gossip-trial.ts`](src/trial/gossip-trial.ts)；`npm run trial:gossip -- --plan` 会列出每个请求，但不发送任何内容）。24 个回复全部是可用的选择，三轮一共花了 $0.0023；其余数字见靠近开头的表格。试验现在已经结束：它的请求编号都在额度存储里，再运行一次不会发送任何内容。开启模型的私下交谈由真人玩过一次，是在终端里玩灯塔案：两轮、16 次选择，全部可用，一共 $0.0017。部署的游戏里，告诉谁由代码决定。一个请求会被计多少费，发送之前无法确知，因为接口只限制输出、不限制计费的输入；所以试验把两个限额分开，都由运行它的人设定：一条停止线，对照试验自己对每个请求的估计，它让正常的运行保持很小，但不构成上限；一个硬上限，按额度守卫为每个在途或结果不明的请求保留的全额来计算，真正限制账单的是它。自我对弈的侦探不带私下交谈；它的对局做成回放时也不带，和当时玩的一样。
 
 ### How a new case is written · 新案件怎么写出来
 
