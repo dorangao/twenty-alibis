@@ -28,6 +28,10 @@ export interface PilotCliDeps {
   print: (line: string) => void;
   /** Whether "--first N" is taken: work on the first N attempts of the list only. */
   allowFirst?: boolean;
+  /** Whether "--game N" is taken. True unless said otherwise. A series with a cap on its games takes none. */
+  allowGame?: boolean;
+  /** The most games the whole list may start, ever: see `PilotConfig.maxGames`. */
+  maxGames?: number;
   /**
    * When given, a run needs two dollar limits from the person who starts it, read from
    * these two names in `env`, and has no default for either: see run-limits.ts. A plan may
@@ -49,8 +53,9 @@ const both = (en: string, zh: string): string => `${en} · ${zh}`;
 export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Promise<number> {
   const print = deps.print;
   const say = (en: string, zh: string): void => print(both(en, zh));
-  const usage = deps.allowFirst ? "[--first N] [--game N] [--plan]" : "[--game N] [--plan]";
-  const args = parseRunArgs(argv, { allowGame: true, allowFirst: deps.allowFirst ?? false });
+  const allowGame = deps.allowGame ?? true;
+  const usage = [deps.allowFirst ? "[--first N]" : "", allowGame ? "[--game N]" : "", "[--plan]"].filter(Boolean).join(" ");
+  const args = parseRunArgs(argv, { allowGame, allowFirst: deps.allowFirst ?? false });
   if (!args.ok) {
     say(`${args.why[0]}. Usage: ${usage}. Nothing was sent.`, `${args.why[1]}。用法：${usage}。未发送任何内容。`);
     return 1;
@@ -74,7 +79,14 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
     );
     return 1;
   }
-  const config: PilotConfig = { ...deps.config, attempts: args.first !== undefined ? deps.config.attempts.slice(0, args.first) : deps.config.attempts, game };
+  // "--first N" narrows the work, not the safety checks: the whole list stays the series.
+  const config: PilotConfig = {
+    ...deps.config,
+    attempts: args.first !== undefined ? deps.config.attempts.slice(0, args.first) : deps.config.attempts,
+    series: deps.config.attempts,
+    ...(deps.maxGames !== undefined ? { maxGames: deps.maxGames } : {}),
+    game,
+  };
   // A config this cannot run is refused here, before anything is connected.
   checkAttempts(config);
   const usd = (nano: number) => `$${nanoToUsd(nano).toFixed(6)}`;
@@ -90,37 +102,59 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
   const plan = planPilot(config, stored);
   const paidOpen = Boolean((await runtime.store.totals(envelope)).paidAllowed);
   const perAttempt = (game === 1 ? 2 : 0) + config.maxTurns;
+  /** The most the attempts in hand could ever send: every case written, and as many games as may be played. */
+  const ceiling = config.attempts.length * (game === 1 ? 2 : 0) + Math.min(config.attempts.length, config.maxGames ?? config.attempts.length) * config.maxTurns;
 
   if (game === 1)
     say(
-      `${config.attempts.length} attempts of ${config.suspects} suspects and ${config.rooms} rooms. Each sends at most ${perAttempt} requests: 2 to write the case, then up to ${config.maxTurns} detective turns. At most ${config.attempts.length * perAttempt} requests in all, ever.`,
-      `共 ${config.attempts.length} 次尝试，每次 ${config.suspects} 名嫌疑人、${config.rooms} 个房间。每次最多 ${perAttempt} 个请求：2 个用于写案件，之后侦探最多 ${config.maxTurns} 轮。总共最多 ${config.attempts.length * perAttempt} 个请求，且只此一次。`,
+      `${config.attempts.length} attempts of ${config.suspects} suspects and ${config.rooms} rooms. Each sends at most ${perAttempt} requests: 2 to write the case, then up to ${config.maxTurns} detective turns. At most ${ceiling} requests in all, ever.`,
+      `共 ${config.attempts.length} 次尝试，每次 ${config.suspects} 名嫌疑人、${config.rooms} 个房间。每次最多 ${perAttempt} 个请求：2 个用于写案件，之后侦探最多 ${config.maxTurns} 轮。总共最多 ${ceiling} 个请求，且只此一次。`,
     );
   else
     say(
       `Game ${game} of ${config.attempts.length} saved cases. No case is written. Each case gets up to ${config.maxTurns} detective turns of at most ${DETECTIVE_OUTPUT_TOKENS} output tokens each. At most ${config.attempts.length * perAttempt} requests in all for this game, ever.`,
       `${config.attempts.length} 份已保存案件的第 ${game} 局。不写任何案件。每份案件侦探最多 ${config.maxTurns} 轮，每轮输出最多 ${DETECTIVE_OUTPUT_TOKENS} 个 token。这一局总共最多 ${config.attempts.length * perAttempt} 个请求，且只此一次。`,
     );
+  if (plan.games)
+    say(
+      `The whole list of ${deps.config.attempts.length} may start at most ${config.maxGames} games, ever, across runs and stages, counting any that were interrupted: ${plan.games.started} started so far, ${plan.games.left} left. A case written after that is saved and not played.`,
+      `整个清单（${deps.config.attempts.length} 次尝试）最多开 ${config.maxGames} 局，跨运行、跨阶段只此一次，被中断的也算：目前已开 ${plan.games.started} 局，还剩 ${plan.games.left} 局。之后写出的案件只保存，不对局。`,
+    );
   if (deps.limits) {
-    // The largest hold any request of this run can have: the bound must leave room for one beyond the stop.
-    const hold = absoluteWorstNano(Math.max(game === 1 ? Math.max(SKELETON_OUTPUT_TOKENS, PEOPLE_OUTPUT_TOKENS) : 0, DETECTIVE_OUTPUT_TOKENS));
+    // The holds of what this plan could send: a request that writes, and a detective turn. The largest is what the bound must leave room for beyond the stop.
+    const writes = plan.rows.some((r) => r.writer.most > 0);
+    const plays = plan.rows.some((r) => r.game.most > 0);
+    const writerHold = absoluteWorstNano(Math.max(SKELETON_OUTPUT_TOKENS, PEOPLE_OUTPUT_TOKENS));
+    const turnHold = absoluteWorstNano(DETECTIVE_OUTPUT_TOKENS);
+    const holds = [...(writes ? [writerHold] : []), ...(plays ? [turnHold] : [])];
+    const hold = holds.length > 0 ? Math.max(...holds) : Math.max(writerHold, turnHold);
+    const smallest = holds.length > 0 ? Math.min(...holds) : Math.min(writerHold, turnHold);
     say(
       `What a request will be billed is not known before it is sent: the API limits output, not billed input. Requests go one at a time, and one holds up to ${usd(hold)} while it is out.`,
       `一个请求会被计多少费，发送之前无法确知：接口只限制输出，不限制计费的输入。请求一次只发一个，在途时最多保留 ${usd(hold)}。`,
     );
     if (limits) {
       say(
-        `Limits set for this run, counting this run only: stop ${usd(limits.stopNano)} (once the run's committed spend reaches it, no further attempt is started; the one in progress is finished). Bound ${usd(limits.boundNano)} (no request is sent if the run's committed spend plus that request's full hold would pass it). Committed means confirmed cost, plus the full hold of any request whose cost is not confirmed.`,
-        `本次运行设定的限额（只计本次运行）：停止线 ${usd(limits.stopNano)}（本次运行的已占用金额一到这个数，就不再开始新的尝试；进行中的那一个会做完）。硬上限 ${usd(limits.boundNano)}（如果本次运行的已占用金额加上某个请求的全额保留会超过它，这个请求就不发送）。已占用 = 已确认的费用，加上费用未确认的请求的全额保留。`,
+        `Limits set for this run, counting this run only: stop ${usd(limits.stopNano)} (once the run's committed spend reaches it, no further attempt is started; the stop never ends an attempt that has begun). Bound ${usd(limits.boundNano)} (no request is sent if the run's committed spend plus that request's full hold would pass it). Committed means confirmed cost, plus the full hold of any request whose cost is not confirmed.`,
+        `本次运行设定的限额（只计本次运行）：停止线 ${usd(limits.stopNano)}（本次运行的已占用金额一到这个数，就不再开始新的尝试；停止线不会中断已经开始的尝试）。硬上限 ${usd(limits.boundNano)}（如果本次运行的已占用金额加上某个请求的全额保留会超过它，这个请求就不发送）。已占用 = 已确认的费用，加上费用未确认的请求的全额保留。`,
       );
       const room = limits.boundNano - limits.stopNano - hold;
-      if (limits.boundNano < hold) say(`With this bound not one request can be sent: one hold is ${usd(hold)}.`, `按这个硬上限，一个请求也发不出去：一次保留就是 ${usd(hold)}。`);
+      if (limits.boundNano < smallest) say(`With this bound not one request can be sent: the smallest hold is ${usd(smallest)}.`, `按这个硬上限，一个请求也发不出去：最小的一次保留也要 ${usd(smallest)}。`);
+      else if (limits.boundNano < hold)
+        say(
+          `With this bound no request that writes a case can be sent (one holds ${usd(writerHold)}); a detective turn (${usd(turnHold)}) can.`,
+          `按这个硬上限，写案件的请求发不出去（一次保留 ${usd(writerHold)}）；侦探的回合（${usd(turnHold)}）可以。`,
+        );
       else if (room < 0)
         say(
           `The bound is less than one full hold above the stop, so requests will be refused by the bound before the stop is reached: from ${usd(limits.boundNano - hold)} of committed spend on. A request refused that way can end a case or a game half way.`,
           `硬上限比停止线高出不到一次全额保留，所以在到达停止线之前，请求就会被硬上限拒绝：已占用达到 ${usd(limits.boundNano - hold)} 之后就会这样。这样被拒绝的请求可能让一个案件或一局对局停在半途。`,
         );
-      else say(`Past the stop there is room for ${usd(room)} more before the bound refuses a request: that is what the attempt in progress may still cost.`, `越过停止线之后，在硬上限拒绝请求之前还有 ${usd(room)} 的空间：这是进行中的那次尝试还可以花的钱。`);
+      else
+        say(
+          `Past the stop there is room for ${usd(room)} more before the bound refuses a request. An attempt that needs more than that is ended half way by the bound: a case stays resumable from its saved skeleton, a game does not, since a game that has started is never started again.`,
+          `越过停止线之后，在硬上限拒绝请求之前还有 ${usd(room)} 的空间。一次尝试如果需要的比这更多，就会被硬上限中途打断：案件可以从保存的骨架继续，对局不行，因为开过的对局不会再开。`,
+        );
     } else {
       say(`No limits are set (${deps.limits.stop}, ${deps.limits.bound}), so a run would refuse to start.`, `没有设定限额（${deps.limits.stop}、${deps.limits.bound}），运行会拒绝开始。`);
     }
@@ -137,11 +171,18 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
     const state = row.most === 0 ? both("nothing to send", "没有可发送的") : blocked ? both(...blocked) : both(`would send up to ${row.most}`, `最多发送 ${row.most} 个`);
     print(`  ${row.attempt.id}  ${state}  |  ${writer}; ${play}  |  ${row.attempt.theme}`);
   }
-  const most = plan.rows.reduce((sum, r) => sum + r.most, 0);
+  // The plan's own total: with a cap on games it is less than the rows added up.
+  const most = plan.unresolved.length > 0 ? 0 : plan.most;
+  const unset = Boolean(deps.limits) && !limits;
   if (plan.unresolved.length > 0) {
     say(
       `${plan.unresolved.length} request(s) of this pilot have an unknown outcome (${plan.unresolved.map((a) => `${a.attemptId}: ${a.state}`).join(", ")}). Reconcile them with the dashboard first (npm run spend -- attempts). A run now would send nothing.`,
       `本试跑有 ${plan.unresolved.length} 个请求结果不明（${plan.unresolved.map((a) => `${a.attemptId}: ${a.state}`).join("，")}）。请先对照后台核对（npm run spend -- attempts）。现在运行不会发送任何内容。`,
+    );
+  } else if (unset) {
+    say(
+      `No limits are set${paidOpen ? "" : " and paid requests are not authorized"}, so a run now would refuse to start and send nothing. With both limits set${paidOpen ? "" : " and paid requests authorized by a person"}, a run would send at most ${most} request(s), and fewer if a limit is reached first.`,
+      `没有设定限额${paidOpen ? "" : "，付费请求也未授权"}，所以现在运行会拒绝开始，不会发送任何内容。两个限额都设定${paidOpen ? "" : "、并经人授权付费请求"}之后，一次运行最多发送 ${most} 个请求；如果先碰到限额，会更少。`,
     );
   } else if (!paidOpen) {
     say(`Paid requests are not authorized, so a run now would send nothing. Once a person authorizes them, a run would send at most ${most} request(s).`, `未授权付费请求，现在运行不会发送任何内容。经人授权后，一次运行最多发送 ${most} 个请求。`);
@@ -169,7 +210,8 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
     lock: runtime.runLock,
     // Read again once this run holds the lease: the plan printed above was made before it.
     stored: () => runtime.store.attempts(envelope),
-    onEntry: ({ attempt, writer, game, ms }) => {
+    onEntry: (entry) => {
+      const { attempt, writer, game, ms } = entry;
       print(`\n${attempt.id}  ${attempt.theme}  (${ms} ms)`);
       if (writer) {
         for (const u of writer.usage) print(`  ${u.step.padEnd(16)} in ${u.inputTokens} (cached ${u.cachedTokens}) | out ${u.outputTokens} (reasoning ${u.reasoningTokens ?? "?"}) | finish ${u.finishReason ?? "?"}`);
@@ -178,6 +220,7 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
         for (const note of writer.notes) print(`    note: ${note}`);
         if (writer.case) print(`  ${writer.case.title.en} · ${writer.case.title.zh}`);
       }
+      if (entry.unplayed) print(`  ${both("not played: the series has started all its games; the case is saved", "未对局：这一系列的对局已经全部开过；案件已保存")}`);
       if (game) {
         print(`  ${both(`detective: ${game.outcome}`, `侦探：${game.outcome}`)} | ${game.turns} turn(s), ${game.actions} action(s) | ${game.requests} request(s) | ${usd(game.costNano)}`);
         for (const step of game.steps) print(`    ${String(step.turn).padStart(2)}. ${step.used ? "" : "(not used) "}${step.did}`);

@@ -10,7 +10,7 @@ import { absoluteWorstNano, usdToNano } from "../src/spend/pricing";
 import { memoryRunLock } from "../src/spend/run-lock";
 import { MemorySpendStore } from "../src/spend/store";
 import { lighthousePeople, lighthouseSkeleton } from "../src/writer/fixtures/lighthouse";
-import type { PilotConfig } from "../src/writer/pilot";
+import { planPilot, type PilotConfig } from "../src/writer/pilot";
 import { pilotCli, type PilotCliDeps, type PilotRuntime } from "../src/writer/pilot-cli";
 import type { StoredAttempt } from "../src/writer/trial";
 
@@ -40,10 +40,14 @@ function readingDetective(request: ProviderRequest): ProviderResponse {
 }
 
 /** The command line with only its runtime replaced: a fake provider behind the real spend guard, and a record of every call. */
-async function setup(options: { envelope?: string; paid?: boolean } = {}) {
+async function setup(options: { envelope?: string; paid?: boolean; failOn?: string } = {}) {
+  /** A request that never comes back: its outcome is unknown, and its hold is kept. */
+  const lost = (): never => {
+    throw new Error("connection lost");
+  };
   const dir = mkdtempSync(join(tmpdir(), "pilot-cli-"));
   const config: Omit<PilotConfig, "game"> = { attempts: [1, 2].map((n) => ({ id: `p-${n}`, theme: `theme ${n}` })), suspects: 20, rooms: 5, dir, maxTurns: 27 };
-  const provider = new FakeProvider((request) => (request.responseSchema?.name === "case_skeleton" ? done(lighthouseSkeleton) : request.responseSchema?.name === "case_people" ? done(lighthousePeople) : readingDetective(request)));
+  const provider = new FakeProvider((request) => (options.failOn && JSON.stringify(request.messages).includes(options.failOn) ? lost() : request.responseSchema?.name === "case_skeleton" ? done(lighthouseSkeleton) : request.responseSchema?.name === "case_people" ? done(lighthousePeople) : readingDetective(request)));
   const store = new MemorySpendStore();
   const envelope = options.envelope ?? "local";
   if (options.paid !== false) await store.allowPaid({ envelope, note: "test" });
@@ -69,7 +73,7 @@ async function setup(options: { envelope?: string; paid?: boolean } = {}) {
   };
   const withIds = (...ids: string[]) => pilotCli([], { config: { ...config, attempts: ids.map((id) => ({ id, theme: "x" })) }, envelope: "local", runtime, print: () => undefined });
   const sentIds = () => attempts().map((a) => a.attemptId);
-  return { dir, provider, calls, cli, cliWith, sentIds, withIds };
+  return { dir, config, provider, calls, cli, cliWith, sentIds, withIds };
 }
 
 describe("reading the arguments of a script that can spend", () => {
@@ -252,18 +256,26 @@ describe("a long run: two limits from the operator, and stages", () => {
     expect(r.code).toBe(0);
     expect(r.out).toContain(`No limits are set (${STOP}, ${BOUND}), so a run would refuse to start.`);
     expect(r.out).toContain("one holds up to $0.326573 while it is out");
+    // The last line agrees with that: it does not say a run would send.
+    expect(r.out).toContain("No limits are set, so a run now would refuse to start and send nothing. With both limits set, a run would send at most 58 request(s), and fewer if a limit is reached first.");
+    expect(r.out).not.toContain("A run now would send at most");
+    // And when paid requests are closed as well, it names both things a person has to do.
+    const closed = await setup({ paid: false });
+    expect((await closed.cliWith(limits({}), "--plan")).out).toContain("No limits are set and paid requests are not authorized, so a run now would refuse to start and send nothing. With both limits set and paid requests authorized by a person, a run would send at most 58 request(s)");
     expect(t.provider.dispatched).toBe(0);
   });
 
   it("says what the two limits mean, and how much room lies between them", async () => {
     const t = await setup();
     const r = await t.cliWith(limits({ [STOP]: "0.1", [BOUND]: "0.5" }), "--plan");
-    expect(r.out).toContain("stop $0.100000 (once the run's committed spend reaches it, no further attempt is started; the one in progress is finished)");
+    expect(r.out).toContain("stop $0.100000 (once the run's committed spend reaches it, no further attempt is started; the stop never ends an attempt that has begun)");
     expect(r.out).toContain("Bound $0.500000 (no request is sent if the run's committed spend plus that request's full hold would pass it)");
-    expect(r.out).toContain("Past the stop there is room for $0.073427 more before the bound refuses a request");
+    expect(r.out).toContain("Past the stop there is room for $0.073427 more before the bound refuses a request. An attempt that needs more than that is ended half way by the bound: a case stays resumable from its saved skeleton, a game does not");
     // A bound too close to the stop, or too small for one request, is said plainly.
     expect((await t.cliWith(limits({ [STOP]: "0.3", [BOUND]: "0.4" }), "--plan")).out).toContain("requests will be refused by the bound before the stop is reached: from $0.073427 of committed spend on");
-    expect((await t.cliWith(limits({ [STOP]: "0.1", [BOUND]: "0.2" }), "--plan")).out).toContain("With this bound not one request can be sent: one hold is $0.326573.");
+    expect((await t.cliWith(limits({ [STOP]: "0.1", [BOUND]: "0.2" }), "--plan")).out).toContain("With this bound not one request can be sent: the smallest hold is $0.319073.");
+    // Between the two sizes of hold, a detective turn fits and a request that writes does not.
+    expect((await t.cliWith(limits({ [STOP]: "0.1", [BOUND]: "0.32" }), "--plan")).out).toContain("With this bound no request that writes a case can be sent (one holds $0.326573); a detective turn ($0.319073) can.");
     expect(t.provider.dispatched).toBe(0);
   });
 
@@ -332,6 +344,78 @@ describe("a long run: two limits from the operator, and stages", () => {
     expect(r.code).toBe(1);
     expect(none.provider.dispatched).toBe(0);
     expect(none.sentIds()).toEqual([]);
+  });
+
+  it("caps the games of the whole list, across runs and stages, and goes on writing", async () => {
+    const t = await setup();
+    const three = { ...t.config, attempts: [1, 2, 3].map((n) => ({ id: `p-${n}`, theme: `theme ${n}` })) };
+    const series = (env: Record<string, string | undefined>): Partial<PilotCliDeps> => ({ ...limits(env), config: three, maxGames: 2, allowGame: false });
+    const env = { [STOP]: "1", [BOUND]: "2" };
+    const plan = await t.cliWith(series(env), "--plan");
+    expect(plan.out).toContain("The whole list of 3 may start at most 2 games, ever, across runs and stages, counting any that were interrupted: 0 started so far, 2 left.");
+    // Three cases to write, two games of up to 27 turns: 60, not 87.
+    expect(plan.out).toContain("At most 60 requests in all, ever.");
+    expect(plan.out).toContain("A run now would send at most 60 request(s).");
+    // A series with a cap takes no "--game N": a second game of a case would be a game more.
+    const again = await t.cliWith(series(env), "--game", "2");
+    expect(again.code).toBe(1);
+    expect(again.out).toContain('unknown argument "--game"');
+    expect(again.out).toContain("Usage: [--first N] [--plan]");
+
+    // In stages: the first stage plays one game, the second plays one more and writes the third case without playing it.
+    expect((await t.cliWith(series(env), "--first", "1")).code).toBe(0);
+    expect(t.sentIds()).toHaveLength(9);
+    const rest = await t.cliWith(series(env), "--first", "3");
+    expect(rest.code).toBe(0);
+    expect(rest.out).toContain("not played: the series has started all its games; the case is saved");
+    expect(t.sentIds().filter((id) => id.startsWith("p-2:"))).toHaveLength(9);
+    expect(t.sentIds().filter((id) => id.startsWith("p-3:"))).toEqual(["p-3:skeleton", "p-3:people"]);
+    expect(t.provider.dispatched).toBe(20);
+
+    // Afterwards nothing is left to send, and the plan says why the third case has no game.
+    const after = await t.cliWith(series(env), "--plan");
+    expect(after.out).toContain("2 started so far, 0 left");
+    expect(after.out).toContain("game closed (the series has started all 2 of its games)");
+    expect((await t.cliWith(series(env))).code).toBe(0);
+    expect(t.provider.dispatched).toBe(20);
+  });
+
+  it("counts a game that was started and interrupted, and looks at the whole list for it", () => {
+    const t = { attempts: [{ id: "p-1", theme: "x" }], series: [1, 2, 3].map((n) => ({ id: `p-${n}`, theme: "x" })), suspects: 20, rooms: 5, dir: mkdtempSync(join(tmpdir(), "pilot-plan-")), maxTurns: 27, maxGames: 1 };
+    const ok = (attemptId: string): StoredAttempt => ({ attemptId, state: "settled" });
+    // p-3's game was begun in an earlier run and never finished: one settled turn, nothing saved. It was the series' one game.
+    const plan = planPilot(t, [ok("p-3:skeleton"), ok("p-3:people"), ok("p-3:d1")]);
+    expect(plan.games).toEqual({ started: 1, left: 0 });
+    expect(plan.rows[0]!.game).toMatchObject({ kind: "closed", why: ["the series has started all 1 of its games", "这一系列的 1 局已经全部开过"] });
+    // The case of p-1 may still be written.
+    expect(plan.most).toBe(2);
+    // Without a cap nothing is counted and every row may play.
+    const open = planPilot({ ...t, maxGames: undefined as unknown as number }, []);
+    expect(open.games).toBeUndefined();
+    expect(open.most).toBe(29);
+    expect(() => planPilot({ ...t, maxGames: -1 }, [])).toThrow(RangeError);
+    expect(() => planPilot({ ...t, maxGames: 1.5 }, [])).toThrow(RangeError);
+  });
+
+  it("stops for an unresolved request anywhere in the list, not only among the first N", async () => {
+    // The skeleton request of the second attempt never comes back: its outcome is unknown.
+    const t = await setup({ failOn: "theme 2" });
+    const env = { [STOP]: "1", [BOUND]: "2" };
+    const first = await t.cliWith(limits(env), "--first", "2");
+    expect(first.code).toBe(1);
+    expect(t.sentIds().filter((id) => id.startsWith("p-2:"))).toEqual(["p-2:skeleton"]);
+    const sent = t.provider.dispatched;
+    // Asking for the first attempt only does not hide it.
+    const plan = await t.cliWith(limits(env), "--first", "1", "--plan");
+    expect(plan.out).toContain("1 request(s) of this pilot have an unknown outcome (p-2:skeleton: retained)");
+    expect(plan.out).toContain("A run now would send nothing.");
+    const run = await t.cliWith(limits(env), "--first", "1");
+    expect(run.code).toBe(1);
+    expect(t.provider.dispatched).toBe(sent);
+    // The plan function itself: the work is narrowed, the check is not.
+    const narrowed = planPilot({ ...t.config, attempts: t.config.attempts.slice(0, 1), series: t.config.attempts }, [{ attemptId: "p-2:skeleton", state: "retained" }]);
+    expect(narrowed.unresolved).toEqual([{ attemptId: "p-2:skeleton", state: "retained" }]);
+    expect(narrowed.most).toBe(0);
   });
 
   it("leaves the pilot as it was when no limits are asked for", async () => {

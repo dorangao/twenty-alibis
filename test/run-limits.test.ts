@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Metered, MeteredRequest, MeteredResult } from "../src/metered";
 import { absoluteWorstNano, usdToNano } from "../src/spend/pricing";
-import { limitedMetered, readRunLimits } from "../src/writer/run-limits";
+import { dollarsToNano, limitedMetered, readRunLimits } from "../src/writer/run-limits";
 import { SCALE_BOUND_ENV, SCALE_STOP_ENV, SCALE_THEMES, scaleAttempts } from "../src/writer/scale-themes";
 import { ATTEMPT_ID } from "../src/writer/trial";
 
@@ -34,9 +34,30 @@ describe("a run's two limits are read from the person who starts it", () => {
       { S: "Infinity", B: "1" },
       { S: "0.5", B: "NaN" },
       { S: "0.5", B: "0.4" },
+      // Finer than a nanodollar: it would round to another amount, or to nothing.
+      { S: "0.0000000001", B: "1" },
+      { S: "0.5000000001", B: "1" },
+      // A bound under its stop by less than a nanodollar would round to equal.
+      { S: "0.5", B: "0.4999999999" },
+      // Too large to count exactly, up to a number that reads as infinity.
+      { S: "0.5", B: "1234567" },
+      { S: "0.5", B: "9".repeat(309) },
+      { S: "0.5", B: "1" + "0".repeat(400) + ".5" },
     ];
     for (const env of bad) expect(readRunLimits(env, names), JSON.stringify(env)).toMatchObject({ ok: false });
     expect(readRunLimits({ S: "0.5" }, names)).toMatchObject({ why: ["B is not set; both limits are needed", "没有设定 B；两个限额都需要"] });
+    // A very long value is not printed back whole.
+    const long = readRunLimits({ S: "0.5", B: "9".repeat(309) }, names);
+    expect(long.ok === false && long.why[0].length).toBeLessThan(220);
+  });
+
+  it("reads an amount to whole nanodollars exactly", () => {
+    expect(dollarsToNano("0.000000001")).toBe(1);
+    expect(dollarsToNano("0.12")).toBe(120_000_000);
+    expect(dollarsToNano("1.65")).toBe(1_650_000_000);
+    expect(dollarsToNano("999999.999999999")).toBe(999_999_999_999_999);
+    expect(dollarsToNano("007")).toBe(7_000_000_000);
+    for (const text of ["", ".", "0", "0.000000000", "1e3", "-1", "0.0000000001", "1234567", "1,5", " 1", "1 ", "NaN", "Infinity"]) expect(dollarsToNano(text), text).toBeNull();
   });
 });
 

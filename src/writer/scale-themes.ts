@@ -81,9 +81,9 @@ export const SCALE_THEMES: readonly string[] = [
   "a conservatory of music on the night before final examinations",
   "a hunting lodge on the first night of the season",
   "an antiquarian bookshop on the eve of a house clearance",
-  "a soy sauce brewery on the night the vats are opened",
+  "an ink makers' workshop on the night the soot is pressed",
   "a ropewalk on the eve of a navy order",
-  "a plant nursery's greenhouses during a hard frost",
+  "a stone-carvers' yard during a hard frost",
   "a railway signal school during a night exercise",
   "a mint on the night new coins are struck",
   "a jade-carving workshop on the eve of an exhibition",
@@ -112,6 +112,9 @@ export const SCALE_THEMES: readonly string[] = [
   "a herbal dispensary on the night the year's ledgers are closed",
   "an umbrella factory in the week of the first rains",
 ];
+
+/** The most games the scale run may start, ever, across runs and stages. A hundred cases may be written; fifty may be played. */
+export const SCALE_MAX_GAMES = 50;
 
 /** The names the operator gives the scale run's two limits under. Neither has a default: see run-limits.ts. */
 export const SCALE_STOP_ENV = "SCALE_RUN_STOP_USD";

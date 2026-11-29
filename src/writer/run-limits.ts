@@ -1,5 +1,5 @@
 import type { Metered } from "../metered";
-import { absoluteWorstNano, usdToNano } from "../spend/pricing";
+import { absoluteWorstNano } from "../spend/pricing";
 
 /**
  * Two limits on one run, given in dollars by the person who starts it.
@@ -14,9 +14,9 @@ import { absoluteWorstNano, usdToNano } from "../spend/pricing";
  *    will be billed is not known before it is sent (the API limits output, not billed input),
  *    so the full hold is the only figure that can bound it.
  *  - The stop is the planned size of the run. It is looked at between attempts: once the
- *    run's committed spend has reached it, no further attempt is started. The attempt in
- *    progress is finished, so a run ends a little past its stop, never in the middle of a
- *    case or a game.
+ *    run's committed spend has reached it, no further attempt is started. It never ends an
+ *    attempt that has begun, so a run ends a little past its stop. Only the bound can end an
+ *    attempt half way, and it will if the attempt needs more than the room left under it.
  *
  * Both count this run only: a second run starts its count at zero. What every run together
  * may spend is the envelope's limit, kept by the spend guard.
@@ -28,8 +28,19 @@ export interface RunLimits {
 
 export type ReadLimits = { ok: true; limits: RunLimits | null } | { ok: false; why: [en: string, zh: string] };
 
-/** A dollar amount as a person types it: digits, at most one point, no sign, no exponent, and more than nothing. */
-const DOLLARS = /^(?:\d+|\d*\.\d+|\d+\.)$/;
+/**
+ * A dollar amount as a person types it, read to whole nanodollars exactly: up to six digits
+ * of dollars, at most one point, up to nine decimals, no sign, no exponent. Anything finer
+ * than a nanodollar, anything too large to count exactly, and zero are refused: an amount
+ * that cannot be held as typed must not become a different limit, or no limit.
+ */
+const DOLLARS = /^(\d{1,6})?(?:\.(\d{0,9}))?$/;
+export function dollarsToNano(text: string): number | null {
+  const match = DOLLARS.exec(text);
+  if (!match || (match[1] === undefined && !match[2])) return null;
+  const nano = Number(match[1] ?? "0") * 1_000_000_000 + Number((match[2] ?? "").padEnd(9, "0"));
+  return Number.isSafeInteger(nano) && nano > 0 ? nano : null;
+}
 
 /** The two limits, read from the environment. `null` when neither is set: a plan may still be printed, a run may not start. */
 export function readRunLimits(env: Record<string, string | undefined>, names: { stop: string; bound: string }): ReadLimits {
@@ -40,9 +51,16 @@ export function readRunLimits(env: Record<string, string | undefined>, names: { 
     [names.bound, bound],
   ] as const) {
     if (value === undefined) return { ok: false, why: [`${name} is not set; both limits are needed`, `没有设定 ${name}；两个限额都需要`] };
-    if (!DOLLARS.test(value) || !(Number(value) > 0)) return { ok: false, why: [`${name} must be a dollar amount above zero, such as 0.5, not "${value}"`, `${name} 必须是大于零的美元金额，例如 0.5，而不是 "${value}"`] };
+    if (dollarsToNano(value) === null)
+      return {
+        ok: false,
+        why: [
+          `${name} must be a dollar amount above zero with at most six digits of dollars and nine decimals, such as 0.5, not "${value.length > 40 ? `${value.slice(0, 40)}…` : value}"`,
+          `${name} 必须是大于零的美元金额，整数部分最多六位、小数最多九位，例如 0.5，而不是 "${value.length > 40 ? `${value.slice(0, 40)}…` : value}"`,
+        ],
+      };
   }
-  const limits = { stopNano: usdToNano(Number(stop)), boundNano: usdToNano(Number(bound)) };
+  const limits = { stopNano: dollarsToNano(stop!)!, boundNano: dollarsToNano(bound!)! };
   if (limits.boundNano < limits.stopNano) return { ok: false, why: [`${names.bound} is below ${names.stop}`, `${names.bound} 小于 ${names.stop}`] };
   return { ok: true, limits };
 }

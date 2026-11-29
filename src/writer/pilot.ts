@@ -40,6 +40,18 @@ export interface PilotConfig extends TrialConfig {
    * records are never touched and each game can be started once.
    */
   game?: number;
+  /**
+   * Every attempt of the series this run is a part of, when `attempts` is only some of them
+   * ("--first N"). The safety checks look at the whole series: a request of any of its
+   * attempts with an unknown outcome stops the run, and games are counted across all of it.
+   */
+  series?: readonly TrialAttempt[];
+  /**
+   * The most games of this number the series may start, ever, across runs and stages. A
+   * game that was started and interrupted counts: it cannot be started again. Absent, every
+   * accepted case is played. Once the cap is reached, cases are still written and saved.
+   */
+  maxGames?: number;
 }
 
 /** The game number of a config. Anything but a whole number from 1 up is refused, so two games can never share ids or files. */
@@ -64,6 +76,8 @@ export interface PilotPlan {
   unresolved: StoredAttempt[];
   /** The most requests a run would send now. */
   most: number;
+  /** With a cap on games: how many the series has started, and how many it may still start. */
+  games?: { started: number; left: number };
 }
 
 export const gamePath = (config: PilotConfig, id: string) => gameFile(config, id, "game");
@@ -100,7 +114,13 @@ export function savedCase(config: TrialConfig, attempt: TrialAttempt, stored: re
 
 export function planPilot(config: PilotConfig, stored: readonly StoredAttempt[]): PilotPlan {
   const later = gameNumber(config) > 1;
-  const mine = stored.filter((a) => config.attempts.some((t) => a.attemptId.startsWith(`${t.id}:`)));
+  // The whole series, not only the attempts this run works on: see `PilotConfig.series`.
+  const series = config.series ?? config.attempts;
+  const mine = stored.filter((a) => series.some((t) => a.attemptId.startsWith(`${t.id}:`)));
+  const gameBegun = (id: string) => mine.some((a) => a.attemptId.startsWith(`${gameIdOf(config, id)}:d`));
+  if (config.maxGames !== undefined && (!Number.isSafeInteger(config.maxGames) || config.maxGames < 0)) throw new RangeError(`a cap on games is a whole number from 0 up, not ${String(config.maxGames)}`);
+  const begun = series.filter((t) => gameBegun(t.id)).length;
+  const left = config.maxGames === undefined ? undefined : Math.max(0, config.maxGames - begun);
   // planTrial refuses attempt ids that are not plain: "case.g2" as an attempt of its own would
   // share files with game 2 of "case", and "case:g2" its request ids.
   const writers = planTrial(config, stored);
@@ -110,7 +130,8 @@ export function planPilot(config: PilotConfig, stored: readonly StoredAttempt[])
     // With the writing closed, the game is offered only if the saved replies rebuild a case.
     const standing: Standing = later && written.kind !== "closed" ? { kind: "closed", most: 0, why: ["a later game does not write cases", "后续对局不写案件"] } : written;
     let game: GameStanding;
-    if (mine.some((a) => a.attemptId.startsWith(`${gameIdOf(config, attempt.id)}:d`))) game = { kind: "closed", most: 0, why: ["this game of the case was already started", "这个案件的这一局已经开过"] };
+    if (gameBegun(attempt.id)) game = { kind: "closed", most: 0, why: ["this game of the case was already started", "这个案件的这一局已经开过"] };
+    else if (left === 0) game = { kind: "closed", most: 0, why: [`the series has started all ${config.maxGames} of its games`, `这一系列的 ${config.maxGames} 局已经全部开过`] };
     else if (standing.kind !== "closed") game = { kind: "play", most: config.maxTurns };
     else {
       const saved = savedCase(config, attempt, stored);
@@ -119,7 +140,12 @@ export function planPilot(config: PilotConfig, stored: readonly StoredAttempt[])
     return { attempt, writer: standing, game, most: standing.most + game.most };
   });
   const unresolved = mine.filter((a) => a.state !== "settled");
-  return { rows, unresolved, most: unresolved.length > 0 ? 0 : rows.reduce((sum, r) => sum + r.most, 0) };
+  // Each row says the most it could send if it gets a game. With a cap, not every row can:
+  // the run's total counts only as many games as the series may still start.
+  const writing = rows.reduce((sum, r) => sum + r.writer.most, 0);
+  const playable = rows.filter((r) => r.game.kind === "play").length;
+  const most = writing + Math.min(playable, left ?? playable) * config.maxTurns;
+  return { rows, unresolved, most: unresolved.length > 0 ? 0 : most, ...(left !== undefined ? { games: { started: begun, left } } : {}) };
 }
 
 export interface PilotEntry {
@@ -128,6 +154,8 @@ export interface PilotEntry {
   writer?: WriteReport;
   /** The detective's report, when a game was played in this run. */
   game?: DetectiveReport;
+  /** True when the case was accepted but not played, because the series had started all its games. */
+  unplayed?: true;
   ms: number;
 }
 
@@ -164,6 +192,8 @@ async function runPilotAdmitted(config: PilotConfig, deps: PilotDeps): Promise<P
   const plan = planPilot(config, await readStored(deps.stored));
   if (plan.unresolved.length > 0) return { entries: [], blocked: true };
   const run: PilotRun = { entries: [], blocked: false };
+  // Games the series may still start, counted down as this run starts them.
+  let gamesLeft = plan.games?.left ?? Number.POSITIVE_INFINITY;
   for (const row of plan.rows) {
     if (row.most === 0) continue;
     // The run's planned size is reached: stop between attempts, never inside one.
@@ -181,7 +211,8 @@ async function runPilotAdmitted(config: PilotConfig, deps: PilotDeps): Promise<P
       if (entry.writer.accepted) c = entry.writer.case;
     }
     const stopped = entry.writer?.problem;
-    if (!stopped && c && row.game.kind === "play") {
+    if (!stopped && c && row.game.kind === "play" && gamesLeft <= 0) entry.unplayed = true;
+    else if (!stopped && c && row.game.kind === "play") {
       const replies: DetectiveReply[] = [];
       const game = await playDetective({
         metered: deps.metered,
@@ -197,6 +228,8 @@ async function runPilotAdmitted(config: PilotConfig, deps: PilotDeps): Promise<P
         },
       });
       entry.game = game;
+      // A game counts as started once one of its requests has gone out: that is what the store will show.
+      if (game.requests > 0) gamesLeft--;
       // A run whose first detective request was refused has no game to report, and must not
       // write over the report of the run that did play it.
       if (replies.length > 0 && game.problem !== "refused:duplicate-attempt") {
