@@ -40,7 +40,7 @@ What the runs so far showed. Each line is a measurement from a small batch, betw
 |---|---|
 | One typed question: two requests, choose the topic, then answer | $0.00031 and about 1.7 seconds in the first batch; $0.00032 to $0.00045, average $0.00040, in the later batch with the in-character prompt |
 | Writing one 20-suspect case that every gate accepted: two requests | $0.0031 to $0.0040; 11 to 14 seconds for the three that were timed |
-| The same once a plot also had to say why nobody saw the act: six attempts, in two runs of three | 5 of 6 accepted, and all six gave a reason that code let through. $0.0036 to $0.0046 an accepted case, 14 to 18 seconds. The other, a hotel plot, was refused after its first request ($0.0029) because two of its rooms shared the word "room". That one word may now be shared: see how a new case is written, below |
+| The same once a plot also had to say why nobody saw the act: six attempts, in two runs of three | All six gave a reason that code let through. Five were accepted at once: $0.0036 to $0.0046 a case, 14 to 18 seconds. The other, a hotel plot, was refused after its first request because two of its rooms shared the word "room". Once that one word could be shared (see how a new case is written, below), it was finished from its saved first reply with one more request and accepted: $0.0045 for the whole attempt |
 | The detective's own requests for one game played to a solved verdict | $0.0022, $0.0039 and $0.0057, in 6, 7 and 9 turns. The suspects' model was off in these games, and the cases had been written earlier: neither is in these figures |
 | The same three model-written cases, one detective game each under the final rules | 3 of 3 solved |
 | Lines told to "say it your way, add no fact" | of seven lines read, seven were in character with no added time, place, object or person |
@@ -76,7 +76,7 @@ What these runs do not show, and what the design does about it:
 |---|---|
 | 用自己的话问一个问题：两次请求，先选话题，再回答 | 第一批：$0.00031，约 1.7 秒；之后用带角色口吻的提示词那一批：$0.00032 到 $0.00045，平均 $0.00040 |
 | 写出一个通过所有检查的 20 人案件：两次请求 | $0.0031 到 $0.0040；其中计了时的三个用了 11 到 14 秒 |
-| 同样的事，在剧情还必须说明“为什么没人看见作案”之后：六次尝试，分两次运行，每次三个 | 6 个里通过 5 个，六个都给出了代码放行的理由。通过的案件每个 $0.0036 到 $0.0046，用时 14 到 18 秒。没通过的是那个旅馆题材的剧情，它在第一个请求之后被拒绝（$0.0029），原因是有两个房间的名字共用了“room”这个词。现在这一个词允许共用了，见下文“新案件怎么写出来” |
+| 同样的事，在剧情还必须说明“为什么没人看见作案”之后：六次尝试，分两次运行，每次三个 | 六个都给出了代码放行的理由。其中五个一次通过：每个案件 $0.0036 到 $0.0046，用时 14 到 18 秒。另一个是旅馆题材的剧情，它在第一个请求之后被拒绝，原因是有两个房间的名字共用了“room”这个词。在这一个词允许共用之后（见下文“新案件怎么写出来”），它从保存下来的第一个回复接着写，多用一个请求就写完并通过了：整个尝试共 $0.0045 |
 | 侦探把一局玩到"已破解"，只算侦探自己的请求 | $0.0022、$0.0039 和 $0.0057，分别用了 6、7、9 回合。这几局里嫌疑人的模型是关闭的，案件也是之前写好的：这两项都不在这些数字里 |
 | 同样三个模型写的案件，按最终规则各由侦探玩一局 | 3 个全部破解 |
 | 要求"用你的方式说，不要添加事实"的台词 | 读过的七句里，七句都符合角色，没有多出时间、地点、物品或人物 |
