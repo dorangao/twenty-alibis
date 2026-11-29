@@ -61,7 +61,9 @@ export type RefusalReason =
   | "paid-not-enabled"
   | "duplicate-attempt"
   | "store-unavailable"
-  | "not-dispatched";
+  | "not-dispatched"
+  /** Refused by a run's own bound, before the guard was asked: see src/writer/run-limits.ts. */
+  | "run-bound";
 
 export type MeteredResult =
   | {

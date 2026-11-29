@@ -1,10 +1,12 @@
 import { DETECTIVE_OUTPUT_TOKENS } from "../agents/detective";
 import type { Metered } from "../metered";
 import { parseRunArgs } from "../run-args";
-import { nanoToUsd } from "../spend/pricing";
+import { absoluteWorstNano, nanoToUsd } from "../spend/pricing";
 import type { RunLock } from "../spend/run-lock";
 import type { EnvelopeTotals } from "../spend/store";
 import { pilotTotals, planPilot, runCounts, runPilot, type PilotConfig } from "./pilot";
+import { limitedMetered, readRunLimits } from "./run-limits";
+import { PEOPLE_OUTPUT_TOKENS, SKELETON_OUTPUT_TOKENS } from "./write";
 import { checkAttempts, type StoredAttempt } from "./trial";
 
 /** What the pilot's command line needs from the real spend guard. Tests hand it a fake. */
@@ -24,6 +26,14 @@ export interface PilotCliDeps {
   /** Connects to the spend guard. Called only once the arguments have been read and accepted. */
   runtime: () => Promise<PilotRuntime>;
   print: (line: string) => void;
+  /** Whether "--first N" is taken: work on the first N attempts of the list only. */
+  allowFirst?: boolean;
+  /**
+   * When given, a run needs two dollar limits from the person who starts it, read from
+   * these two names in `env`, and has no default for either: see run-limits.ts. A plan may
+   * be printed without them.
+   */
+  limits?: { env: Record<string, string | undefined>; stop: string; bound: string };
 }
 
 const both = (en: string, zh: string): string => `${en} · ${zh}`;
@@ -39,13 +49,32 @@ const both = (en: string, zh: string): string => `${en} · ${zh}`;
 export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Promise<number> {
   const print = deps.print;
   const say = (en: string, zh: string): void => print(both(en, zh));
-  const args = parseRunArgs(argv, { allowGame: true });
+  const usage = deps.allowFirst ? "[--first N] [--game N] [--plan]" : "[--game N] [--plan]";
+  const args = parseRunArgs(argv, { allowGame: true, allowFirst: deps.allowFirst ?? false });
   if (!args.ok) {
-    say(`${args.why[0]}. Usage: [--game N] [--plan]. Nothing was sent.`, `${args.why[1]}。用法：[--game N] [--plan]。未发送任何内容。`);
+    say(`${args.why[0]}. Usage: ${usage}. Nothing was sent.`, `${args.why[1]}。用法：${usage}。未发送任何内容。`);
     return 1;
   }
   const game = args.game;
-  const config: PilotConfig = { ...deps.config, game };
+  if (args.first !== undefined && args.first > deps.config.attempts.length) {
+    say(`--first ${args.first} is more than the ${deps.config.attempts.length} attempts there are. Nothing was sent.`, `--first ${args.first} 超过了总共 ${deps.config.attempts.length} 次尝试。未发送任何内容。`);
+    return 1;
+  }
+  // The limits are read whole before anything is connected, like the arguments: one that cannot be read must not become no limit.
+  const read = deps.limits ? readRunLimits(deps.limits.env, deps.limits) : null;
+  if (read && !read.ok) {
+    say(`${read.why[0]}. Nothing was sent.`, `${read.why[1]}。未发送任何内容。`);
+    return 1;
+  }
+  const limits = read?.ok ? read.limits : null;
+  if (deps.limits && !limits && !args.plan) {
+    say(
+      `A run needs both of its limits, set by the person running it: ${deps.limits.stop} and ${deps.limits.bound}. Neither has a default. Nothing was sent.`,
+      `运行需要由操作者设定两个限额：${deps.limits.stop} 和 ${deps.limits.bound}。两者都没有默认值。未发送任何内容。`,
+    );
+    return 1;
+  }
+  const config: PilotConfig = { ...deps.config, attempts: args.first !== undefined ? deps.config.attempts.slice(0, args.first) : deps.config.attempts, game };
   // A config this cannot run is refused here, before anything is connected.
   checkAttempts(config);
   const usd = (nano: number) => `$${nanoToUsd(nano).toFixed(6)}`;
@@ -72,6 +101,30 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
       `Game ${game} of ${config.attempts.length} saved cases. No case is written. Each case gets up to ${config.maxTurns} detective turns of at most ${DETECTIVE_OUTPUT_TOKENS} output tokens each. At most ${config.attempts.length * perAttempt} requests in all for this game, ever.`,
       `${config.attempts.length} 份已保存案件的第 ${game} 局。不写任何案件。每份案件侦探最多 ${config.maxTurns} 轮，每轮输出最多 ${DETECTIVE_OUTPUT_TOKENS} 个 token。这一局总共最多 ${config.attempts.length * perAttempt} 个请求，且只此一次。`,
     );
+  if (deps.limits) {
+    // The largest hold any request of this run can have: the bound must leave room for one beyond the stop.
+    const hold = absoluteWorstNano(Math.max(game === 1 ? Math.max(SKELETON_OUTPUT_TOKENS, PEOPLE_OUTPUT_TOKENS) : 0, DETECTIVE_OUTPUT_TOKENS));
+    say(
+      `What a request will be billed is not known before it is sent: the API limits output, not billed input. Requests go one at a time, and one holds up to ${usd(hold)} while it is out.`,
+      `一个请求会被计多少费，发送之前无法确知：接口只限制输出，不限制计费的输入。请求一次只发一个，在途时最多保留 ${usd(hold)}。`,
+    );
+    if (limits) {
+      say(
+        `Limits set for this run, counting this run only: stop ${usd(limits.stopNano)} (once the run's committed spend reaches it, no further attempt is started; the one in progress is finished). Bound ${usd(limits.boundNano)} (no request is sent if the run's committed spend plus that request's full hold would pass it). Committed means confirmed cost, plus the full hold of any request whose cost is not confirmed.`,
+        `本次运行设定的限额（只计本次运行）：停止线 ${usd(limits.stopNano)}（本次运行的已占用金额一到这个数，就不再开始新的尝试；进行中的那一个会做完）。硬上限 ${usd(limits.boundNano)}（如果本次运行的已占用金额加上某个请求的全额保留会超过它，这个请求就不发送）。已占用 = 已确认的费用，加上费用未确认的请求的全额保留。`,
+      );
+      const room = limits.boundNano - limits.stopNano - hold;
+      if (limits.boundNano < hold) say(`With this bound not one request can be sent: one hold is ${usd(hold)}.`, `按这个硬上限，一个请求也发不出去：一次保留就是 ${usd(hold)}。`);
+      else if (room < 0)
+        say(
+          `The bound is less than one full hold above the stop, so requests will be refused by the bound before the stop is reached: from ${usd(limits.boundNano - hold)} of committed spend on. A request refused that way can end a case or a game half way.`,
+          `硬上限比停止线高出不到一次全额保留，所以在到达停止线之前，请求就会被硬上限拒绝：已占用达到 ${usd(limits.boundNano - hold)} 之后就会这样。这样被拒绝的请求可能让一个案件或一局对局停在半途。`,
+        );
+      else say(`Past the stop there is room for ${usd(room)} more before the bound refuses a request: that is what the attempt in progress may still cost.`, `越过停止线之后，在硬上限拒绝请求之前还有 ${usd(room)} 的空间：这是进行中的那次尝试还可以花的钱。`);
+    } else {
+      say(`No limits are set (${deps.limits.stop}, ${deps.limits.bound}), so a run would refuse to start.`, `没有设定限额（${deps.limits.stop}、${deps.limits.bound}），运行会拒绝开始。`);
+    }
+  }
   const blocked: [string, string] | null =
     plan.unresolved.length > 0
       ? ["blocked: requests of this pilot are unresolved", "受阻：本试跑有请求结果不明"]
@@ -108,8 +161,10 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
   const before = await runtime.store.totals(envelope);
   say(`Envelope "${envelope}": ${usd(before.committedNano)} committed before the run.`, `额度 "${envelope}"：运行前已占用 ${usd(before.committedNano)}。`);
 
+  const limited = limits ? limitedMetered(runtime.metered, limits) : null;
   const run = await runPilot(config, {
-    metered: runtime.metered,
+    metered: limited?.metered ?? runtime.metered,
+    ...(limited ? { shouldStop: limited.stop } : {}),
     // The lease lives in the same Redis as the counter, so it holds across terminals and checkouts.
     lock: runtime.runLock,
     // Read again once this run holds the lease: the plan printed above was made before it.
@@ -140,7 +195,13 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
     await runtime.close();
     return 1;
   }
-  if (run.stoppedBy) say(`STOPPED: ${run.stoppedBy}. No further attempt was started.`, `已停止：${run.stoppedBy}。没有再开始后面的尝试。`);
+  if (run.stoppedBy === "run-stop" && limited && limits)
+    say(
+      `The stop was reached: this run has committed ${usd(limited.committedNano())}, and its stop is ${usd(limits.stopNano)}. No further attempt was started; the rest of the list is untouched and can be run later.`,
+      `已到达停止线：本次运行已占用 ${usd(limited.committedNano())}，停止线是 ${usd(limits.stopNano)}。没有再开始后面的尝试；清单里剩下的没有动，可以以后再运行。`,
+    );
+  else if (run.stoppedBy) say(`STOPPED: ${run.stoppedBy}. No further attempt was started.`, `已停止：${run.stoppedBy}。没有再开始后面的尝试。`);
+  if (limited) say(`This run committed ${usd(limited.committedNano())} by its own count.`, `按本次运行自己的计数，已占用 ${usd(limited.committedNano())}。`);
 
   print("");
   say("Summary", "汇总");
@@ -164,5 +225,6 @@ export async function pilotCli(argv: readonly string[], deps: PilotCliDeps): Pro
     `额度现状：已结算 ${usd(after.settledNano)}，结果不明而保留 ${usd(after.retainedNano)}，已占用 ${usd(after.committedNano)}。${after.suspended ? "额度已停用。" : ""}`,
   );
   await runtime.close();
-  return run.stoppedBy ? 1 : 0;
+  // Reaching the stop is the run ending as planned. Anything else that stopped it is trouble.
+  return run.stoppedBy && run.stoppedBy !== "run-stop" ? 1 : 0;
 }

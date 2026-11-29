@@ -149,13 +149,16 @@ const localLock = (dir: string): RunLock => {
   return lock;
 };
 
-export async function runPilot(config: PilotConfig, deps: RunDeps & { onEntry?: (entry: PilotEntry) => void }): Promise<PilotRun> {
+/** `shouldStop` is asked before each attempt is started; a reason ends the run there, with nothing of that attempt sent. */
+export type PilotDeps = RunDeps & { onEntry?: (entry: PilotEntry) => void; shouldStop?: () => string | undefined };
+
+export async function runPilot(config: PilotConfig, deps: PilotDeps): Promise<PilotRun> {
   // One runner at a time: see `RunLock`. A second run is turned away before it reads the store or sends anything.
   const admitted = await asOnlyRunner(deps.lock ?? localLock(config.dir), deps.metered, (metered) => runPilotAdmitted(config, { ...deps, metered }));
   return admitted.ok ? admitted.value : { entries: [], blocked: true, lockedBy: "another run" };
 }
 
-async function runPilotAdmitted(config: PilotConfig, deps: RunDeps & { onEntry?: (entry: PilotEntry) => void }): Promise<PilotRun> {
+async function runPilotAdmitted(config: PilotConfig, deps: PilotDeps): Promise<PilotRun> {
   const now = deps.now ?? Date.now;
   // Read after the lease is held: nothing else is writing now, so this is the state to plan from.
   const plan = planPilot(config, await readStored(deps.stored));
@@ -163,6 +166,12 @@ async function runPilotAdmitted(config: PilotConfig, deps: RunDeps & { onEntry?:
   const run: PilotRun = { entries: [], blocked: false };
   for (const row of plan.rows) {
     if (row.most === 0) continue;
+    // The run's planned size is reached: stop between attempts, never inside one.
+    const halt = deps.shouldStop?.();
+    if (halt) {
+      run.stoppedBy = halt;
+      break;
+    }
     const started = now();
     const entry: PilotEntry = { attempt: row.attempt, ms: 0 };
     let c: Case | undefined = row.game.kind === "play" ? row.game.saved : undefined;

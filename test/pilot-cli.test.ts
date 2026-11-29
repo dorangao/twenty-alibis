@@ -6,12 +6,12 @@ import { createMetered, type TraceEvent } from "../src/metered";
 import { FakeProvider } from "../src/provider/fake";
 import type { ProviderRequest, ProviderResponse } from "../src/provider/types";
 import { parseRunArgs } from "../src/run-args";
-import { usdToNano } from "../src/spend/pricing";
+import { absoluteWorstNano, usdToNano } from "../src/spend/pricing";
 import { memoryRunLock } from "../src/spend/run-lock";
 import { MemorySpendStore } from "../src/spend/store";
 import { lighthousePeople, lighthouseSkeleton } from "../src/writer/fixtures/lighthouse";
 import type { PilotConfig } from "../src/writer/pilot";
-import { pilotCli, type PilotRuntime } from "../src/writer/pilot-cli";
+import { pilotCli, type PilotCliDeps, type PilotRuntime } from "../src/writer/pilot-cli";
 import type { StoredAttempt } from "../src/writer/trial";
 
 const usage = { inputTokens: 1_000, cachedTokens: 0, outputTokens: 500 };
@@ -61,9 +61,15 @@ async function setup(options: { envelope?: string; paid?: boolean } = {}) {
     const code = await pilotCli(argv, { config, envelope: "local", runtime, print: (line) => lines.push(line) });
     return { code, out: lines.join("\n") };
   };
+  /** The same command line with more of its options set: a run's limits, "--first". */
+  const cliWith = async (extra: Partial<PilotCliDeps>, ...argv: string[]) => {
+    const lines: string[] = [];
+    const code = await pilotCli(argv, { config, envelope: "local", runtime, print: (line) => lines.push(line), ...extra });
+    return { code, out: lines.join("\n") };
+  };
   const withIds = (...ids: string[]) => pilotCli([], { config: { ...config, attempts: ids.map((id) => ({ id, theme: "x" })) }, envelope: "local", runtime, print: () => undefined });
   const sentIds = () => attempts().map((a) => a.attemptId);
-  return { dir, provider, calls, cli, sentIds, withIds };
+  return { dir, provider, calls, cli, cliWith, sentIds, withIds };
 }
 
 describe("reading the arguments of a script that can spend", () => {
@@ -203,5 +209,137 @@ describe("the pilot's command line", () => {
     expect((await shut.cli("--plan")).code).toBe(0);
     expect(shut.provider.dispatched).toBe(0);
     expect(shut.calls).toEqual({ opened: 2, closed: 2 });
+  });
+});
+
+describe("a long run: two limits from the operator, and stages", () => {
+  const STOP = "RUN_STOP_USD";
+  const BOUND = "RUN_BOUND_USD";
+  const limits = (env: Record<string, string | undefined>): Partial<PilotCliDeps> => ({ allowFirst: true, limits: { env, stop: STOP, bound: BOUND } });
+  /** What one request costs with the usage the fake provider reports, and what one whole attempt does: two to write, seven detective turns. */
+  const REQUEST = 1_000 * 100 + 500 * 500;
+  const ATTEMPT = 9 * REQUEST;
+  const usd = (nano: number) => (nano / 1e9).toFixed(9);
+  const WRITER_HOLD = absoluteWorstNano(8_000);
+
+  it("reads --first only where it is taken, and only as a whole number", () => {
+    const read = (...argv: string[]) => parseRunArgs(argv, { allowGame: true, allowFirst: true });
+    expect(read("--first", "10")).toEqual({ ok: true, plan: false, game: 1, first: 10 });
+    expect(read("--first=3", "--plan")).toEqual({ ok: true, plan: true, game: 1, first: 3 });
+    expect(read("--plan")).toEqual({ ok: true, plan: true, game: 1 });
+    for (const argv of [["--first"], ["--first="], ["--first", "0"], ["--first", "-1"], ["--first", "1.5"], ["--first", "01"], ["--first", "ten"], ["--first", "2", "--first", "3"], ["--first=2", "--first=2"], ["--firsts", "2"]]) {
+      expect(read(...argv), argv.join(" ")).toMatchObject({ ok: false });
+    }
+    expect(parseRunArgs(["--first", "2"], { allowGame: true })).toMatchObject({ ok: false });
+  });
+
+  it("will not start a run without both limits, and connects to nothing", async () => {
+    const t = await setup();
+    for (const env of [{}, { [STOP]: "0.1" }, { [BOUND]: "0.5" }, { [STOP]: "abc", [BOUND]: "0.5" }, { [STOP]: "0.1", [BOUND]: "-1" }, { [STOP]: "0", [BOUND]: "1" }, { [STOP]: "1e-1", [BOUND]: "1" }, { [STOP]: "0.5", [BOUND]: "0.1" }, { [STOP]: "", [BOUND]: "1" }]) {
+      const r = await t.cliWith(limits(env));
+      expect(r.code, JSON.stringify(env)).toBe(1);
+      expect(r.out, JSON.stringify(env)).toContain("Nothing was sent");
+    }
+    // A limit that cannot be read stops a plan too: it must not be taken for no limit.
+    expect((await t.cliWith(limits({ [STOP]: "abc", [BOUND]: "0.5" }), "--plan")).code).toBe(1);
+    expect(t.calls).toEqual({ opened: 0, closed: 0 });
+    expect(t.provider.dispatched).toBe(0);
+  });
+
+  it("prints a plan without limits, and says a run would refuse to start", async () => {
+    const t = await setup();
+    const r = await t.cliWith(limits({}), "--plan");
+    expect(r.code).toBe(0);
+    expect(r.out).toContain(`No limits are set (${STOP}, ${BOUND}), so a run would refuse to start.`);
+    expect(r.out).toContain("one holds up to $0.326573 while it is out");
+    expect(t.provider.dispatched).toBe(0);
+  });
+
+  it("says what the two limits mean, and how much room lies between them", async () => {
+    const t = await setup();
+    const r = await t.cliWith(limits({ [STOP]: "0.1", [BOUND]: "0.5" }), "--plan");
+    expect(r.out).toContain("stop $0.100000 (once the run's committed spend reaches it, no further attempt is started; the one in progress is finished)");
+    expect(r.out).toContain("Bound $0.500000 (no request is sent if the run's committed spend plus that request's full hold would pass it)");
+    expect(r.out).toContain("Past the stop there is room for $0.073427 more before the bound refuses a request");
+    // A bound too close to the stop, or too small for one request, is said plainly.
+    expect((await t.cliWith(limits({ [STOP]: "0.3", [BOUND]: "0.4" }), "--plan")).out).toContain("requests will be refused by the bound before the stop is reached: from $0.073427 of committed spend on");
+    expect((await t.cliWith(limits({ [STOP]: "0.1", [BOUND]: "0.2" }), "--plan")).out).toContain("With this bound not one request can be sent: one hold is $0.326573.");
+    expect(t.provider.dispatched).toBe(0);
+  });
+
+  it("--first N plans and runs the first N attempts only, and a larger N goes on from there", async () => {
+    const t = await setup();
+    const env = { [STOP]: "1", [BOUND]: "2" };
+    const plan = await t.cliWith(limits(env), "--first", "1", "--plan");
+    expect(plan.out).toContain("1 attempts of 20 suspects");
+    expect(plan.out).toContain("p-1");
+    expect(plan.out).not.toContain("p-2");
+    const too = await t.cliWith(limits(env), "--first", "3");
+    expect(too.code).toBe(1);
+    expect(too.out).toContain("--first 3 is more than the 2 attempts there are. Nothing was sent.");
+    expect(t.calls.opened).toBe(1);
+
+    const first = await t.cliWith(limits(env), "--first", "1");
+    expect(first.code).toBe(0);
+    expect(t.sentIds().every((id) => id.startsWith("p-1:"))).toBe(true);
+    expect(t.sentIds()).toHaveLength(9);
+    const both = await t.cliWith(limits(env), "--first", "2");
+    expect(both.code).toBe(0);
+    expect(t.sentIds().filter((id) => id.startsWith("p-2:"))).toHaveLength(9);
+    // Nothing of the first attempt went out twice.
+    expect(new Set(t.sentIds()).size).toBe(18);
+    expect(t.provider.dispatched).toBe(18);
+  });
+
+  it("ends at the stop between attempts, with the attempt in progress finished", async () => {
+    const t = await setup();
+    // The stop is under the cost of one attempt: the first is finished, the second is never started.
+    const env = { [STOP]: usd(ATTEMPT - 1), [BOUND]: "1" };
+    const run = await t.cliWith(limits(env));
+    expect(run.code).toBe(0);
+    expect(run.out).toContain(`The stop was reached: this run has committed $${(ATTEMPT / 1e9).toFixed(6)}`);
+    expect(run.out).toContain("the rest of the list is untouched and can be run later");
+    expect(run.out).toContain(`This run committed $${(ATTEMPT / 1e9).toFixed(6)} by its own count.`);
+    expect(t.sentIds()).toHaveLength(9);
+    expect(t.sentIds().every((id) => id.startsWith("p-1:"))).toBe(true);
+    // The limits count one run. The next run starts at zero and takes the next attempt.
+    const next = await t.cliWith(limits(env));
+    expect(next.code).toBe(0);
+    expect(t.sentIds()).toHaveLength(18);
+    expect(t.provider.dispatched).toBe(18);
+  });
+
+  it("refuses a request at the bound before the guard is asked, so its id is still unused", async () => {
+    const t = await setup();
+    // Room for the first request's hold and nothing more: the second request of the first attempt is refused.
+    const tight = { [STOP]: "0.0001", [BOUND]: usd(WRITER_HOLD + REQUEST - 1) };
+    const run = await t.cliWith(limits(tight));
+    expect(run.code).toBe(1);
+    expect(run.out).toContain("STOPPED: refused:run-bound. No further attempt was started.");
+    expect(t.sentIds()).toEqual(["p-1:skeleton"]);
+    expect(t.provider.dispatched).toBe(1);
+    // The refused request was never reserved: a later run with room picks the attempt up from its saved skeleton.
+    const plan = await t.cliWith(limits({ [STOP]: "1", [BOUND]: "2" }), "--first", "1", "--plan");
+    expect(plan.out).toContain("writer: 1 request from its saved skeleton");
+    const later = await t.cliWith(limits({ [STOP]: "1", [BOUND]: "2" }));
+    expect(later.code).toBe(0);
+    expect(new Set(t.sentIds()).size).toBe(18);
+    expect(t.provider.dispatched).toBe(18);
+
+    // A bound under one hold sends nothing at all.
+    const none = await setup();
+    const r = await none.cliWith(limits({ [STOP]: "0.1", [BOUND]: "0.2" }));
+    expect(r.code).toBe(1);
+    expect(none.provider.dispatched).toBe(0);
+    expect(none.sentIds()).toEqual([]);
+  });
+
+  it("leaves the pilot as it was when no limits are asked for", async () => {
+    const t = await setup();
+    const r = await t.cli("--first", "1");
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('unknown argument "--first"');
+    expect((await t.cli()).code).toBe(0);
+    expect(t.provider.dispatched).toBe(18);
   });
 });

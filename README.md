@@ -118,6 +118,7 @@ What these runs do not show, and what the design does about it:
 | Terminal game | [`src/game/terminal.ts`](src/game/terminal.ts), [`scripts/play.ts`](scripts/play.ts) | The whole game as lines of text, in English and Chinese. Playable with the model off |
 | Detective | [`src/agents/detective.ts`](src/agents/detective.ts) | An agent that plays a case as a player does: it sees the notebook and what is open, picks one action a turn from that list only, and is scored by the same code. A case counts as agent-solved only when it earns a "solved" verdict |
 | Pilot | [`src/writer/pilot.ts`](src/writer/pilot.ts) | Writes a case, then lets the detective play it, and keeps four counts apart: attempted, accepted by the gates, played, solved |
+| Scale run | [`scripts/scale-run.ts`](scripts/scale-run.ts), [`src/writer/run-limits.ts`](src/writer/run-limits.ts) | The pilot at a larger size: a hundred hand-written settings, run in stages (`--first N`) under two dollar limits that the person starting it must set, with no defaults. Prepared; not run yet |
 | Case writer | [`src/writer/`](src/writer) | Muse Ember writes a plot in two requests; code compiles it into a full case; the validator, the solver and a quality gate decide whether it is kept |
 
 ### The pair that defines "solvable" · 定义"可解"的一对案件
