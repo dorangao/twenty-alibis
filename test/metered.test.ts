@@ -127,9 +127,16 @@ describe("metered()", () => {
       [new EmberHttpError(500, "<html>oops</html>"), { kind: "http", status: 500 }],
       [Object.assign(new Error("This operation was aborted"), { name: "AbortError" }), { kind: "timeout" }],
       [Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET", message: "read ECONNRESET" } }), { kind: "network", code: "ECONNRESET" }],
-      [new TypeError("fetch failed"), { kind: "network" }],
+      // A bare TypeError is not proof of a network failure.
+      [new TypeError("fetch failed"), { kind: "other" }],
       [Object.assign(new Error("socket"), { code: "UND_ERR_SOCKET" }), { kind: "network", code: "UND_ERR_SOCKET" }],
       [Object.assign(new Error("odd"), { code: "not a code, free text" }), { kind: "other" }],
+      // A code shaped like one but not on the list is not copied.
+      [Object.assign(new Error("odd"), { code: "SECRET_ACCOUNT_NAME" }), { kind: "other" }],
+      [Object.assign(new Error("odd"), { cause: { code: "INTERNAL_PROJECT_X" } }), { kind: "other" }],
+      // A status outside the HTTP range, or not a whole number, is not a status.
+      [Object.assign(new Error("odd"), { status: 7_000 }), { kind: "other" }],
+      [Object.assign(new Error("odd"), { status: "429" }), { kind: "other" }],
       [new Error("socket hang up"), { kind: "other" }],
       ["a string", { kind: "other" }],
     ];
@@ -142,7 +149,7 @@ describe("metered()", () => {
       expect(await metered(request())).toMatchObject({ ok: false, sent: true, reason: "outcome-unknown" });
       expect(trace[0], String(error)).toMatchObject({ outcome: "retained", costNano: hold, failure: expected });
       // Nothing of the message or the reply reaches the trace.
-      expect(JSON.stringify(trace[0])).not.toMatch(/sk-should|rate limited|oops|aborted|hang up|free text/);
+      expect(JSON.stringify(trace[0])).not.toMatch(/sk-should|rate limited|oops|aborted|hang up|free text|SECRET|PROJECT/);
     }
     // A reply whose usage cannot be priced says so.
     const bad: ProviderResponse = { text: "ok", toolCalls: [], usage: { inputTokens: 5, cachedTokens: 9, outputTokens: 1 } };
@@ -153,6 +160,48 @@ describe("metered()", () => {
     const fine = setup(scripted([textResponse("ok", usage)]), usdToNano(1));
     await fine.metered(request());
     expect(fine.trace[0]!.failure).toBeUndefined();
+  });
+
+  it("keeps the hold and writes the row even when the thrown thing cannot be looked at", async () => {
+    // Every property read throws, and so does the check for "not dispatched".
+    const hostile = new Proxy({}, {
+      get() {
+        throw new Error("no");
+      },
+      getPrototypeOf() {
+        throw new Error("no");
+      },
+    });
+    const provider = new FakeProvider(() => {
+      throw hostile;
+    });
+    const { metered, store, trace } = setup(provider, usdToNano(1));
+    expect(await metered(request())).toMatchObject({ ok: false, sent: true, reason: "outcome-unknown" });
+    expect(await store.totals("test")).toMatchObject({ heldNano: 0, retainedNano: hold, committedNano: hold });
+    expect(trace[0]).toMatchObject({ outcome: "retained", costNano: hold, failure: { kind: "other" } });
+    expect(failureOf(hostile)).toEqual({ kind: "other" });
+    // A getter that answers differently each time is read once: what is checked is what is written.
+    let reads = 0;
+    const shifty = { get status() { return ++reads === 1 ? 503 : "free text"; } };
+    expect(failureOf(shifty)).toEqual({ kind: "http", status: 503 });
+    expect(reads).toBe(1);
+  });
+
+  it("times the send itself, on a clock that only moves forward", async () => {
+    const clock = vi.spyOn(performance, "now");
+    let t = 1_000;
+    clock.mockImplementation(() => t);
+    try {
+      const provider = new FakeProvider(() => {
+        t += 1_234;
+        throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ETIMEDOUT" } });
+      });
+      const { metered, trace } = setup(provider, usdToNano(1));
+      await metered(request());
+      expect(trace[0]!.failure).toEqual({ kind: "network", code: "ETIMEDOUT", afterMs: 1_234 });
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("keeps the full hold when the provider throws after dispatch", async () => {

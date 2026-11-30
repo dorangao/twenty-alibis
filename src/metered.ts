@@ -148,13 +148,13 @@ const utf8Length = (text: string) => new TextEncoder().encode(text).length;
 
 /**
  * What kind of failure kept a hold, as far as this program can tell. It holds no text from
- * the reply or from an error message: only a kind, a status code, a system error code that
- * is a plain identifier, and how long after sending the failure came. It says nothing
+ * the reply or from an error message: only a kind, a status code, a transport code from a
+ * fixed list, and how long after sending the failure came. It says nothing
  * certain about billing: a request that failed may still have been charged.
  *
  *   http         the API answered with an error status (a 429, a 500, …)
  *   timeout      the whole exchange did not finish in time and was aborted
- *   network      the connection failed, e.g. ECONNRESET or ENOTFOUND
+ *   network      the connection failed, with a known transport code such as ECONNRESET
  *   no-usage     a reply came, with no usage block to price it by
  *   unpriceable  a reply came, with a usage block that cannot be priced
  *   other        anything else
@@ -167,21 +167,52 @@ export interface Failure {
   afterMs?: number;
 }
 
-/** A system error code is kept only when it looks like one: "ECONNRESET", "UND_ERR_SOCKET". Never free text. */
-const SYSTEM_CODE = /^[A-Z][A-Z0-9_]{1,39}$/;
+/**
+ * The transport codes a failed connection can carry, from Node and its fetch. Only these are
+ * ever written: an error is free to carry any string, and a string from outside is not copied.
+ */
+const TRANSPORT_CODES: ReadonlySet<string> = new Set([
+  "ECONNRESET", "ECONNREFUSED", "ECONNABORTED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH",
+  "UND_ERR_SOCKET", "UND_ERR_CLOSED", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT",
+]);
 
-/** The kind of a failure thrown while sending. Reads only names, numbers and codes. */
+/** Read one property of something thrown, as a plain value. Anything that throws, or is not a string or a number, reads as nothing. */
+const read = (value: unknown, key: string): string | number | undefined => {
+  try {
+    if (typeof value !== "object" || value === null) return undefined;
+    const got: unknown = (value as Record<string, unknown>)[key];
+    return typeof got === "string" || typeof got === "number" ? got : undefined;
+  } catch {
+    return undefined;
+  }
+};
+const readObject = (value: unknown, key: string): unknown => {
+  try {
+    if (typeof value !== "object" || value === null) return undefined;
+    const got: unknown = (value as Record<string, unknown>)[key];
+    return typeof got === "object" && got !== null ? got : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * The kind of a failure thrown while sending. It never throws: each property is read once, as
+ * a plain value, and anything it cannot read is "other". Only a status code, a name it knows
+ * and a code from the fixed list can come out of it. A bare TypeError is "other": it is what
+ * fetch throws for a failed connection, and for much else too.
+ */
 export function failureOf(error: unknown): Failure {
-  if (typeof error !== "object" || error === null) return { kind: "other" };
-  const e = error as { name?: unknown; status?: unknown; code?: unknown; cause?: unknown };
-  if (typeof e.status === "number" && Number.isInteger(e.status) && e.status >= 100 && e.status <= 599) return { kind: "http", status: e.status };
-  if (e.name === "AbortError" || e.name === "TimeoutError") return { kind: "timeout" };
-  const cause = typeof e.cause === "object" && e.cause !== null ? (e.cause as { code?: unknown }) : undefined;
-  const code = [e.code, cause?.code].find((c): c is string => typeof c === "string" && SYSTEM_CODE.test(c));
-  // fetch reports a failed connection as a TypeError, with the system error as its cause.
-  if (code || e.name === "TypeError") return { kind: "network", ...(code ? { code } : {}) };
-  return { kind: "other" };
+  const status = read(error, "status");
+  if (typeof status === "number" && Number.isInteger(status) && status >= 100 && status <= 599) return { kind: "http", status };
+  const name = read(error, "name");
+  if (name === "AbortError" || name === "TimeoutError") return { kind: "timeout" };
+  const code = [read(error, "code"), read(readObject(error, "cause"), "code")].find((c): c is string => typeof c === "string" && TRANSPORT_CODES.has(c));
+  return code ? { kind: "network", code } : { kind: "other" };
 }
+
+/** Milliseconds on a clock that only moves forward: a wall-clock correction cannot make it wrong. */
+const monotonicMs = (): number => performance.now();
 
 /**
  * The only way a model request leaves this program.
@@ -322,21 +353,39 @@ export function createMetered(deps: MeteredDeps) {
 
     // ---- 5. Send the frozen body, once. ----
     let response: ProviderResponse;
-    const sentAt = Date.now();
-    const after = () => Math.max(0, Date.now() - sentAt);
+    const sentAt = monotonicMs();
+    // Taken the moment the provider answers or fails, before anything is inspected or priced.
+    let afterMs = 0;
     try {
       response = await deps.provider.send(body);
+      afterMs = Math.max(0, Math.round(monotonicMs() - sentAt));
     } catch (error) {
-      return error instanceof NotDispatchedError ? standDown("not-dispatched") : keepHold(error, { ...failureOf(error), afterMs: after() });
+      afterMs = Math.max(0, Math.round(monotonicMs() - sentAt));
+      // Only a provider that is sure nothing left this machine may release the hold. If even
+      // that cannot be told, the request may have gone out, and the hold is kept.
+      let notDispatched = false;
+      try {
+        notDispatched = error instanceof NotDispatchedError;
+      } catch {
+        notDispatched = false;
+      }
+      if (notDispatched) return standDown("not-dispatched");
+      let failure: Failure = { kind: "other" };
+      try {
+        failure = failureOf(error);
+      } catch {
+        failure = { kind: "other" };
+      }
+      return keepHold(error, { ...failure, afterMs });
     }
 
     // ---- 6. Settle. ----
-    if (!response.usage) return keepHold(undefined, { kind: "no-usage", afterMs: after() });
+    if (!response.usage) return keepHold(undefined, { kind: "no-usage", afterMs });
     let cost: number;
     try {
       cost = costNano(response.usage);
     } catch (error) {
-      return keepHold(error, { kind: "unpriceable", afterMs: after() }); // a usage block that cannot be priced is an unknown cost
+      return keepHold(error, { kind: "unpriceable", afterMs }); // a usage block that cannot be priced is an unknown cost
     }
 
     // Did the guard's own assumptions hold? If not, stop the envelope before anything else goes out.
