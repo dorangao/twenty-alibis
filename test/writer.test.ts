@@ -487,6 +487,13 @@ describe("two rooms may share the word room, and a line must then say which room
     expect(prompt).not.toMatch(/Boiler|Luggage|Furnace|Kitchen|Lobby|Library|Office/);
   });
 
+  it("asks for a means that belongs to the setting, with no example to copy", () => {
+    const prompt = skeletonMessages(brief).at(-1)!.content;
+    expect(prompt).toContain('- "means": the one thing a person needed to do it. Choose one concrete thing that belongs to this setting and that several people here could plausibly have. Several people will hold it.');
+    // With "a key, a tool, a pass" in the prompt, seven of nine plots chose a key.
+    expect(prompt).not.toMatch(/a key, a tool|a pass\)/);
+  });
+
   it("asks for three times on one side of midnight, which the slot check can accept", () => {
     const prompt = skeletonMessages(brief).at(-1)!.content;
     expect(prompt).toContain("All three fall on the same side of midnight: the night never passes 00:00 between the first and the last.");
@@ -637,7 +644,7 @@ describe("what is wrong with a skeleton is known before the second request", () 
     expect(prompt).toContain("Take the reason from this setting");
     expect(prompt).not.toMatch(/smoke|lights failed|shutter/i);
     expect(prompt).toContain("It names no person, no job or role and no room, and gives no time of day.");
-    expect(WRITER_PROMPT_ID).toBe("writer-v5");
+    expect(WRITER_PROMPT_ID).toBe("writer-v6");
   });
 
   it("refuses a reason that names a suspect, a role, a room or a time", () => {

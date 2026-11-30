@@ -27,8 +27,9 @@ import { skeletonProblems } from "./skeleton";
  * v4: rooms may share the word "Room", and are asked for as ordinary names. Earlier skeletons are still read.
  * v5: "Room" only where the rest of the name is not a room by itself (v4 gave "Kitchen Room" and "Lobby Room"),
  *     and the three times on one side of midnight (v4 gave 23:40, 00:00, 00:20, which the slot check refuses).
+ * v6: the means is asked for without examples; v5's "a key, a tool, a pass" came back as a key in seven of nine plots.
  */
-export const WRITER_PROMPT_ID = "writer-v5";
+export const WRITER_PROMPT_ID = "writer-v6";
 /** Output limits per request, reasoning included. */
 // A twenty-person skeleton measured 3,900 to 5,100 output tokens, more than half of it reasoning.
 export const SKELETON_OUTPUT_TOKENS = 8_000;
