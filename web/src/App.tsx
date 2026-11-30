@@ -703,6 +703,7 @@ function Game({ view, lang, busy, shown, onTopic, onOwn, onInspect, onAccuse, on
                         </span>
                       )}
                     </p>
+                    {line.scope && <p className="hint scope">{t(line.scope === "case" ? S.scopeCase : S.scopeOff)}</p>}
                   </div>
                 ))}
                 {shown && shown.person === selected && (
@@ -713,6 +714,7 @@ function Game({ view, lang, busy, shown, onTopic, onOwn, onInspect, onAccuse, on
                     <p className="tags">
                       <span className="tag">{t(shown.language === "zh" ? S.againZh : S.againEn)}</span>
                     </p>
+                    {shown.scope && <p className="hint scope">{t(shown.scope === "case" ? S.scopeCase : S.scopeOff)}</p>}
                   </div>
                 )}
                 {busy && <p className="hint">{t(S.working)}</p>}

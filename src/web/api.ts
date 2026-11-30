@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Lang } from "../agents/render";
+import type { QuestionScope } from "../agents/question-scope";
 import type { LineSource } from "../agents/suspect-turn";
 import type { Case, Text } from "../case/schema";
 import { closePending, hearsayEvent, pendingRound, planRound } from "../game/gossip";
@@ -7,7 +8,7 @@ import { accuse, ask, gossipDue, gossipRound, heldBy, inspect, MAX_QUESTION_CHAR
 import type { Metered } from "../metered";
 import type { Allowance } from "./allowance";
 import type { SessionRecord, SessionStore } from "./sessions";
-import { caseCard, handlesOf, viewOf, withHandles, type CaseCard, type View } from "./view";
+import { caseCard, handlesOf, scopeOf, viewOf, withHandles, type CaseCard, type View } from "./view";
 
 /**
  * The game over HTTP: one function from a request to a response.
@@ -94,7 +95,7 @@ export interface AskNote {
    * other language this is that turn in the language asked, worded by code; the transcript
    * keeps the turn as it was first heard.
    */
-  shown?: { person: string; line: string; language: Lang; source: LineSource };
+  shown?: { person: string; line: string; language: Lang; source: LineSource; scope?: QuestionScope };
   /** Set when the model could not be used for this question. */
   notice?: { code: "not-asked" | "allowance" | "worded-by-code"; text: Text };
 }
@@ -403,11 +404,13 @@ async function route(request: Request, deps: ApiDeps): Promise<Response> {
       return keep(accuse(c, record.session, { suspect: need(h.person.id(handle(body, "person"))), evidence }).session);
     }
 
-    const noteOf = (result: { replayed: boolean; recorded: boolean; turn: { suspect: string; line: string; language: Lang; source: LineSource; problem?: string } }): AskNote => {
+    const noteOf = (result: { replayed: boolean; recorded: boolean; turn: { suspect: string; line: string; language: Lang; source: LineSource; statements: readonly unknown[]; problem?: string } }, question?: string): AskNote => {
       const note: AskNote = { replayed: result.replayed, recorded: result.recorded };
       if (!result.recorded) note.notice = spent ? { code: "allowance", text: NOTICES.allowance } : { code: "not-asked", text: NOTICES["not-asked"] };
       else {
         note.shown = { person: h.person.handle(result.turn.suspect), line: result.turn.line, language: result.turn.language, source: result.turn.source };
+        const scope = question === undefined ? undefined : scopeOf(c, question, result.turn);
+        if (scope) note.shown.scope = scope;
         // With the model off, a statement worded by code is the expected answer and needs no notice.
         if (model === "on" && !result.replayed && result.turn.problem) note.notice = { code: "worded-by-code", text: NOTICES["worded-by-code"] };
       }
@@ -483,7 +486,7 @@ async function route(request: Request, deps: ApiDeps): Promise<Response> {
     const question = text(body, "question");
     if (model === "off") throw new Refused("model-off");
     const result = await ask(metered, c, record.session, { suspect, question, cacheKey: `case:${c.id}` });
-    return keep(result.session, noteOf(result));
+    return keep(result.session, noteOf(result, question));
   });
 
   if (!done.ok) return fail(done.why === "missing" ? "not-found" : done.why);

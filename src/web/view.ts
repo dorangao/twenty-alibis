@@ -1,3 +1,4 @@
+import { questionScope, type QuestionScope } from "../agents/question-scope";
 import { renderAssertion, type Lang } from "../agents/render";
 import type { LineSource } from "../agents/suspect-turn";
 import type { Case, Text } from "../case/schema";
@@ -134,6 +135,12 @@ export interface Line {
   source: LineSource;
   /** How many statements this turn put in the notebook. */
   noted: number;
+  /**
+   * Set when the person made no statement although the question was put to them: whether the
+   * question was about the case, judged by code from its words and the briefing. The page
+   * uses it to say "ask someone else" or "ask about the case".
+   */
+  scope?: QuestionScope;
 }
 
 const UNKNOWN: Text = { en: "?", zh: "？" };
@@ -171,8 +178,20 @@ export function withHandles(c: Case, record: SessionRecord): SessionRecord {
 }
 
 /** One turn as the page shows it. */
-export function lineOf(c: Case, record: SessionRecord, n: number, question: string, turn: { suspect: string; line: string; language: Lang; source: LineSource; statements: readonly unknown[] }): Line {
-  return { n, person: handlesOf(c, record).person.handle(turn.suspect), question, line: turn.line, language: turn.language, source: turn.source, noted: turn.statements.length };
+export function lineOf(c: Case, record: SessionRecord, n: number, question: string, turn: { suspect: string; line: string; language: Lang; source: LineSource; statements: readonly unknown[]; problem?: string }): Line {
+  const line: Line = { n, person: handlesOf(c, record).person.handle(turn.suspect), question, line: turn.line, language: turn.language, source: turn.source, noted: turn.statements.length };
+  const scope = scopeOf(c, question, turn);
+  return scope ? { ...line, scope } : line;
+}
+
+/**
+ * Whether a reply with no statement in it was about the case. Only for a typed question the
+ * person was really asked: not when a request failed or was refused, since then the question
+ * may never have reached them.
+ */
+export function scopeOf(c: Case, question: string, turn: { source: LineSource; statements: readonly unknown[]; problem?: string }): QuestionScope | undefined {
+  if (turn.source !== "deflection" || turn.statements.length > 0 || turn.problem) return undefined;
+  return questionScope(c, question);
 }
 
 /**

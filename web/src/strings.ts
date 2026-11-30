@@ -87,6 +87,14 @@ export const S = {
   sourceModel: s("in their own words", "本人原话"),
   sourceRendered: s("worded by code", "由代码写成"),
   sourceDeflection: s("no statement", "没有陈述"),
+  scopeCase: s(
+    "Your question is about the case, but this person has nothing to say on it. Each person speaks only to what they know: try one of their topics above, or ask someone else.",
+    "这个问题和案件有关，但这个人对此没有可说的。每个人只谈自己知道的事：试试上面列出的话题，或者去问别人。",
+  ),
+  scopeOff: s(
+    "That does not look like a question about the case. Ask where someone was and when, what they had, or who had a reason.",
+    "这个问题看起来和案件无关。可以问某人什么时候在哪里、手上有什么、谁有动机。",
+  ),
   noted: s("noted", "条已记入笔记本"),
   againEn: s("again, in English", "再听一遍（英文）"),
   againZh: s("again, in Chinese", "再听一遍（中文）"),

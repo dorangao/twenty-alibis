@@ -718,6 +718,31 @@ describe("the game over HTTP, with a model", () => {
     expect(again.body.view).toEqual(r.body.view);
   });
 
+  it("says whether a question with no statement was about the case", async () => {
+    // A suspect that finds no topic for anything.
+    const nothing = (request: ProviderRequest): ProviderResponse =>
+      request.tools?.length ? { text: null, toolCalls: [{ id: "call_1", name: "recall", arguments: JSON.stringify({ topic: "none" }) }], usage, finishReason: "tool_calls" } : wellBehaved(request);
+    const { provider, metered } = live(nothing);
+    const { act, start } = server({ metered, modelOff: false });
+    const view = await start(lighthouse.id);
+    const onCase = await act(view, "ask", { person: "P1", question: "那晚十点二十你在哪儿？" });
+    expect(onCase.body.view.transcript[0]).toMatchObject({ source: "deflection", noted: 0, scope: "case" });
+    expect(onCase.body.ask?.shown?.scope).toBe("case");
+    const offCase = await act(onCase.body.view, "ask", { person: "P1", question: "What's your favourite song?" });
+    expect(offCase.body.view.transcript[1]).toMatchObject({ source: "deflection", noted: 0, scope: "off-case" });
+    // Asked again, the saved turn is shown with the same hint, and nothing is sent.
+    const sent = provider.dispatched;
+    const again = await act(offCase.body.view, "ask", { person: "P1", question: "what's your favourite song?" });
+    expect(again.body.ask).toMatchObject({ replayed: true, shown: { scope: "off-case" } });
+    expect(provider.dispatched).toBe(sent);
+    // A line with a statement in it has no hint.
+    const { metered: answering } = live();
+    const other = server({ metered: answering, modelOff: false });
+    const answered = await other.act(await other.start(lighthouse.id), "ask", { person: "P1", question: "What's your favourite song?" });
+    expect(answered.body.view.transcript[0]!.source).toBe("model");
+    expect(answered.body.view.transcript[0]).not.toHaveProperty("scope");
+  });
+
   it("refuses a question with no words or too many, before anything is sent", async () => {
     const { provider, metered } = live();
     const { act, start } = server({ metered, modelOff: false });
