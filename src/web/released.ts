@@ -15,6 +15,31 @@ import { lighthousePeople, lighthouseSkeleton } from "../writer/fixtures/lightho
  */
 export const RELEASED_LIGHTHOUSE = "cases/released/lighthouse.json";
 
+/**
+ * Every file in `cases/released/`, in the order the library lists them. Releasing a case is a
+ * person's decision: a test fails while the folder holds anything not named here.
+ *
+ * Besides the lighthouse, ten generated cases, chosen by a person after reading the 48 that
+ * the self-play detective solved. Each is the case as the writer made it, with nothing of
+ * the run around it; one Chinese motive was corrected to say what the English says.
+ */
+export const RELEASED_FILES = [
+  "lighthouse.json",
+  "scale-015.json",
+  "scale-020.json",
+  "scale-023.json",
+  "scale-029.json",
+  "scale-034.json",
+  "scale-039.json",
+  "scale-046.json",
+  "scale-049.json",
+  "scale-050.json",
+  "scale-052.json",
+] as const;
+
+/** The ids of the released cases, in the library's order. */
+export const RELEASED_IDS = RELEASED_FILES.map((name) => name.replace(/\.json$/, ""));
+
 export function lighthouseCase(): Case {
   const built = compilePlot("lighthouse", lighthouseSkeleton, lighthousePeople);
   if (!built.ok) throw new Error(`the lighthouse plot does not compile: ${built.problems.join("; ")}`);

@@ -11,7 +11,7 @@ import { archiveFailTwin, archivePass } from "../src/case/fixtures/archive";
 import { noModel } from "../src/game/terminal";
 import { MAX_BODY_BYTES, type ApiError, type CasesReply, type ViewReply } from "../src/web/api";
 import { loadLibrary } from "../src/web/library";
-import { lighthouseCase, lighthouseFileText, RELEASED_LIGHTHOUSE } from "../src/web/released";
+import { lighthouseCase, lighthouseFileText, RELEASED_FILES, RELEASED_IDS, RELEASED_LIGHTHOUSE } from "../src/web/released";
 import { bodyOf, nodeListener } from "../src/web/node";
 import { memorySessions } from "../src/web/sessions";
 import { compilePlot } from "../src/writer/compile";
@@ -337,14 +337,23 @@ describe("the released lighthouse", () => {
     expect(lighthouseCase()).toEqual(lighthouse);
   });
 
-  it("is the one case in the released folder, and passes the gate a server puts it through", () => {
+  it("is in the released folder with the cases a person chose, and every one passes the gate a server puts it through", () => {
     const library = loadLibrary(join(repo, "cases/released"));
     expect(library.skipped).toEqual([]);
-    expect(library.cases.map((c) => c.id)).toEqual([archivePass.id, "lighthouse"]);
+    expect(library.cases.map((c) => c.id)).toEqual([archivePass.id, ...RELEASED_IDS]);
     expect(library.cases[1]).toEqual(lighthouse);
-    expect(library.cases[1]!.suspects).toHaveLength(20);
-    // Releasing a case is a person's decision, one case at a time: nothing else is in the folder.
-    expect(readdirSync(join(repo, "cases/released")).sort()).toEqual(["README.md", "lighthouse.json"]);
+    for (const c of library.cases.slice(1)) expect(c.suspects, c.id).toHaveLength(20);
+    // Releasing a case is a person's decision: nothing else is in the folder.
+    expect(readdirSync(join(repo, "cases/released")).sort()).toEqual(["README.md", ...RELEASED_FILES].sort());
+  });
+
+  it("holds each released case and nothing of the run that wrote it", () => {
+    const keys = ["actions", "assertions", "briefing", "culprit", "evidence", "id", "locations", "means", "motives", "sessionCap", "setting", "slots", "suspects", "title", "victim"];
+    for (const name of RELEASED_FILES) {
+      const text = readFileSync(join(repo, "cases/released", name), "utf8");
+      expect(Object.keys(JSON.parse(text)).sort(), name).toEqual(keys);
+      expect(text, name).not.toMatch(/"(?:salt|usage|notes|quality|reasons)"/);
+    }
   });
 });
 

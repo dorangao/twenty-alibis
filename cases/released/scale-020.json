@@ -1,0 +1,1720 @@
+{
+  "id": "scale-020",
+  "title": {
+    "en": "Death in the Stormy Hot Spring",
+    "zh": "风暴温泉中的死亡"
+  },
+  "setting": {
+    "en": "A hot-spring inn in the mountains during a typhoon",
+    "zh": "台风期间山中的一家温泉旅馆"
+  },
+  "slots": [
+    "21:40",
+    "22:00",
+    "22:20"
+  ],
+  "locations": [
+    {
+      "id": "l-01",
+      "name": {
+        "en": "Grand Bathhouse",
+        "zh": "大浴场"
+      },
+      "adjacent": [
+        "l-02",
+        "l-03",
+        "l-04"
+      ]
+    },
+    {
+      "id": "l-02",
+      "name": {
+        "en": "Open Air Bath",
+        "zh": "露天浴"
+      },
+      "adjacent": [
+        "l-01",
+        "l-06"
+      ]
+    },
+    {
+      "id": "l-03",
+      "name": {
+        "en": "Cedar Guest Room",
+        "zh": "雪松客房"
+      },
+      "adjacent": [
+        "l-01",
+        "l-05"
+      ]
+    },
+    {
+      "id": "l-04",
+      "name": {
+        "en": "Stone Kitchen",
+        "zh": "石头厨房"
+      },
+      "adjacent": [
+        "l-01",
+        "l-06"
+      ]
+    },
+    {
+      "id": "l-05",
+      "name": {
+        "en": "Ink Study Room",
+        "zh": "墨香书房"
+      },
+      "adjacent": [
+        "l-03",
+        "l-06"
+      ]
+    },
+    {
+      "id": "l-06",
+      "name": {
+        "en": "Maple Lobby",
+        "zh": "枫叶大厅"
+      },
+      "adjacent": [
+        "l-02",
+        "l-04",
+        "l-05"
+      ]
+    }
+  ],
+  "victim": {
+    "name": {
+      "en": "Junpei Arisaka",
+      "zh": "坂井纯"
+    },
+    "death": {
+      "slot": "22:00",
+      "location": "l-01"
+    },
+    "found": {
+      "slot": "22:20",
+      "location": "l-01"
+    },
+    "means": "m-01",
+    "cause": {
+      "en": "The victim was strangled with a bath towel. When the typhoon cut the power, the entire building was plunged into total darkness at that moment.",
+      "zh": "受害者是被一条沐浴毛巾勒死的。台风切断电源的那一刻，整栋建筑都陷入了完全的黑暗。"
+    }
+  },
+  "means": [
+    {
+      "id": "m-01",
+      "name": {
+        "en": "A bath towel",
+        "zh": "一条沐浴毛巾"
+      }
+    }
+  ],
+  "motives": [
+    {
+      "id": "mo-01",
+      "text": {
+        "en": "Someone stood to lose their place in the inn if a secret was exposed.",
+        "zh": "如果一个秘密被揭露，有人本可能失去他在旅馆中的地位。"
+      }
+    },
+    {
+      "id": "mo-02",
+      "text": {
+        "en": "Someone stood to avoid paying a debt if the victim died.",
+        "zh": "如果受害者死亡，有人本可以免于偿还一笔债务。"
+      }
+    },
+    {
+      "id": "mo-03",
+      "text": {
+        "en": "Someone stood to gain money if the victim died.",
+        "zh": "如果受害者死亡，有人本可以获得金钱。"
+      }
+    }
+  ],
+  "suspects": [
+    {
+      "id": "s-01",
+      "name": {
+        "en": "Renji Hayashi",
+        "zh": "林莲二"
+      },
+      "role": {
+        "en": "Housekeeper",
+        "zh": "客房服务员"
+      },
+      "persona": {
+        "en": "He speaks quietly and nervously, glancing away as he talks.",
+        "zh": "他说话轻声而紧张，说话时会移开视线。"
+      },
+      "whereabouts": {
+        "21:40": "l-06",
+        "22:00": "l-06",
+        "22:20": "l-06"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-02",
+      "name": {
+        "en": "Kaito Mori",
+        "zh": "森海翔"
+      },
+      "role": {
+        "en": "Doctor",
+        "zh": "医生"
+      },
+      "persona": {
+        "en": "He speaks in a calm, measured tone and nods slowly at each point.",
+        "zh": "他语气平静而有条理，每说一个要点都会慢慢点头。"
+      },
+      "whereabouts": {
+        "21:40": "l-06",
+        "22:00": "l-04",
+        "22:20": "l-06"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-03",
+      "name": {
+        "en": "Akira Kobayashi",
+        "zh": "小林亮"
+      },
+      "role": {
+        "en": "Bath Attendant",
+        "zh": "浴场服务员"
+      },
+      "persona": {
+        "en": "He speaks in a dry, sarcastic tone and raises one eyebrow when listening.",
+        "zh": "他语气冷淡而带讽刺，听人说话时会挑起一边眉毛。"
+      },
+      "whereabouts": {
+        "21:40": "l-01",
+        "22:00": "l-02",
+        "22:20": "l-06"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-04",
+      "name": {
+        "en": "Asuka Hashimoto",
+        "zh": "桥明日"
+      },
+      "role": {
+        "en": "Tour Guide",
+        "zh": "导游"
+      },
+      "persona": {
+        "en": "She speaks eagerly and rapid-fire, tapping her fingers as she talks.",
+        "zh": "她说话热情而连珠炮，谈话时手指不停轻敲。"
+      },
+      "whereabouts": {
+        "21:40": "l-04",
+        "22:00": "l-01",
+        "22:20": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-05",
+      "name": {
+        "en": "Sora Watanabe",
+        "zh": "渡边空"
+      },
+      "role": {
+        "en": "Maintenance Worker",
+        "zh": "维修工"
+      },
+      "persona": {
+        "en": "He speaks in short, blunt sentences and stands very still.",
+        "zh": "他说话简短而直截了当，站立时一动不动。"
+      },
+      "whereabouts": {
+        "21:40": "l-02",
+        "22:00": "l-06",
+        "22:20": "l-02"
+      },
+      "means": [],
+      "motives": [
+        "mo-03"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-06",
+      "name": {
+        "en": "Nana Ogawa",
+        "zh": "小川娜"
+      },
+      "role": {
+        "en": "Singer",
+        "zh": "歌手"
+      },
+      "persona": {
+        "en": "She speaks with an animated, musical voice and uses expressive hand movements.",
+        "zh": "她说话活泼而富有节奏感，常用手势表达。"
+      },
+      "whereabouts": {
+        "21:40": "l-03",
+        "22:00": "l-03",
+        "22:20": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-07",
+      "name": {
+        "en": "Hina Goto",
+        "zh": "后藤雏"
+      },
+      "role": {
+        "en": "Florist",
+        "zh": "花艺师"
+      },
+      "persona": {
+        "en": "She speaks gently and hesitantly, often pausing to choose her words.",
+        "zh": "她说话温柔而迟疑，常停顿下来斟酌用词。"
+      },
+      "whereabouts": {
+        "21:40": "l-01",
+        "22:00": "l-01",
+        "22:20": "l-01"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-03"
+      ],
+      "lies": [
+        "a-07-says"
+      ]
+    },
+    {
+      "id": "s-08",
+      "name": {
+        "en": "Ryo Ishikawa",
+        "zh": "石川凉"
+      },
+      "role": {
+        "en": "Librarian",
+        "zh": "图书管理员"
+      },
+      "persona": {
+        "en": "He speaks in a cool, even voice and keeps his expression neutral.",
+        "zh": "他说话冷静平稳，表情始终保持中立。"
+      },
+      "whereabouts": {
+        "21:40": "l-02",
+        "22:00": "l-02",
+        "22:20": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-09",
+      "name": {
+        "en": "Takeshi Ikeda",
+        "zh": "池田武"
+      },
+      "role": {
+        "en": "Security Guard",
+        "zh": "保安"
+      },
+      "persona": {
+        "en": "He speaks in a gruff, low voice and crosses his arms tightly.",
+        "zh": "他说话粗声低沉，双臂紧紧交叉。"
+      },
+      "whereabouts": {
+        "21:40": "l-02",
+        "22:00": "l-02",
+        "22:20": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-10",
+      "name": {
+        "en": "Daichi Kondo",
+        "zh": "近藤大"
+      },
+      "role": {
+        "en": "Teacher",
+        "zh": "教师"
+      },
+      "persona": {
+        "en": "He speaks in a steady, serious tone and maintains direct eye contact.",
+        "zh": "他说话稳定而严肃，始终直视对方。"
+      },
+      "whereabouts": {
+        "21:40": "l-05",
+        "22:00": "l-05",
+        "22:20": "l-06"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-03"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-11",
+      "name": {
+        "en": "Hiroshi Nakamura",
+        "zh": "中浩司"
+      },
+      "role": {
+        "en": "Head Chef",
+        "zh": "主厨"
+      },
+      "persona": {
+        "en": "He speaks slowly and formally, bowing slightly between sentences.",
+        "zh": "他说话慢而正式，句子之间还会微微鞠躬。"
+      },
+      "whereabouts": {
+        "21:40": "l-06",
+        "22:00": "l-06",
+        "22:20": "l-06"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-01"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-12",
+      "name": {
+        "en": "Haruka Ito",
+        "zh": "伊藤遥"
+      },
+      "role": {
+        "en": "Tea Server",
+        "zh": "茶水服务员"
+      },
+      "persona": {
+        "en": "She speaks warmly and laughs easily, leaning in toward her listener.",
+        "zh": "她说话亲切，爱笑，谈话时会Lean向对方。"
+      },
+      "whereabouts": {
+        "21:40": "l-03",
+        "22:00": "l-05",
+        "22:20": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-13",
+      "name": {
+        "en": "Sakura Tani",
+        "zh": "谷樱"
+      },
+      "role": {
+        "en": "Artist",
+        "zh": "艺术家"
+      },
+      "persona": {
+        "en": "She speaks playfully and giggles between her words.",
+        "zh": "她说话顽皮，话语之间常咯咯笑。"
+      },
+      "whereabouts": {
+        "21:40": "l-04",
+        "22:00": "l-04",
+        "22:20": "l-04"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-14",
+      "name": {
+        "en": "Kenji Tanaka",
+        "zh": "田健明"
+      },
+      "role": {
+        "en": "Innkeeper",
+        "zh": "旅馆老板"
+      },
+      "persona": {
+        "en": "He speaks in a low, clipped voice and keeps his hands folded.",
+        "zh": "他说话低沉而简短，总是双手交叉放在身前。"
+      },
+      "whereabouts": {
+        "21:40": "l-06",
+        "22:00": "l-06",
+        "22:20": "l-06"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-15",
+      "name": {
+        "en": "Daiki Kimura",
+        "zh": "木村大"
+      },
+      "role": {
+        "en": "Night Porter",
+        "zh": "夜间行李员"
+      },
+      "persona": {
+        "en": "He speaks loudly and cheerfully, clapping his hands together for emphasis.",
+        "zh": "他说话大声而开朗，强调时还会拍手。"
+      },
+      "whereabouts": {
+        "21:40": "l-01",
+        "22:00": "l-04",
+        "22:20": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-16",
+      "name": {
+        "en": "Sosuke Okada",
+        "zh": "冈田奏"
+      },
+      "role": {
+        "en": "Merchant",
+        "zh": "商人"
+      },
+      "persona": {
+        "en": "He speaks with a confident, booming voice and puffs out his chest.",
+        "zh": "他说话自信洪亮，胸膛微微挺起。"
+      },
+      "whereabouts": {
+        "21:40": "l-05",
+        "22:00": "l-05",
+        "22:20": "l-05"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-17",
+      "name": {
+        "en": "Yuki Sato",
+        "zh": "佐藤雪"
+      },
+      "role": {
+        "en": "Receptionist",
+        "zh": "前台接待"
+      },
+      "persona": {
+        "en": "She speaks brightly and quickly, gesturing with her whole arm.",
+        "zh": "她说话明快而迅速，常用整只手臂比划。"
+      },
+      "whereabouts": {
+        "21:40": "l-03",
+        "22:00": "l-03",
+        "22:20": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-18",
+      "name": {
+        "en": "Kota Fujiwara",
+        "zh": "藤原航"
+      },
+      "role": {
+        "en": "Fisherman",
+        "zh": "渔民"
+      },
+      "persona": {
+        "en": "He speaks in a friendly, relaxed tone and shrugs often.",
+        "zh": "他说话友好而放松，常常耸肩。"
+      },
+      "whereabouts": {
+        "21:40": "l-06",
+        "22:00": "l-02",
+        "22:20": "l-01"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-02"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-19",
+      "name": {
+        "en": "Emi Fujita",
+        "zh": "藤田惠"
+      },
+      "role": {
+        "en": "Accountant",
+        "zh": "会计"
+      },
+      "persona": {
+        "en": "She speaks politely in a soft voice and smiles with her head tilted.",
+        "zh": "她说话礼貌而轻声，歪着头微笑。"
+      },
+      "whereabouts": {
+        "21:40": "l-06",
+        "22:00": "l-06",
+        "22:20": "l-06"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-20",
+      "name": {
+        "en": "Yuna Maeda",
+        "zh": "前田由"
+      },
+      "role": {
+        "en": "Photographer",
+        "zh": "摄影师"
+      },
+      "persona": {
+        "en": "She speaks in a sweet, high voice and fidgets with her sleeves.",
+        "zh": "她说话甜美而尖细，谈话时会摆弄衣袖。"
+      },
+      "whereabouts": {
+        "21:40": "l-05",
+        "22:00": "l-06",
+        "22:20": "l-05"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a-01-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-01",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-01-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-01",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-02-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-02",
+        "slot": "22:00",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-02-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-02",
+        "slot": "22:00",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-03-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-03",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-03-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-03",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-04-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-04",
+        "slot": "22:00",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-04-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-04",
+        "slot": "22:00",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-05-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-05",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-05-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-05",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-06-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-06",
+        "slot": "22:00",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-06-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-06",
+        "slot": "22:00",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-07-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-07",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-07-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-07",
+        "slot": "22:00",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-08-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-08",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-08-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-08",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-09-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-09",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-09-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-09",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-10-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-10",
+        "slot": "22:00",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-10-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-10",
+        "slot": "22:00",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-11-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-11",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-11-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-11",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-12-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-12",
+        "slot": "22:00",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-12-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-12",
+        "slot": "22:00",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-13-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-13",
+        "slot": "22:00",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-13-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-13",
+        "slot": "22:00",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-14-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-14",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-14-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-14",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-15-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-15",
+        "slot": "22:00",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-15-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-15",
+        "slot": "22:00",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-16-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-16",
+        "slot": "22:00",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-16-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-16",
+        "slot": "22:00",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-17-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-17",
+        "slot": "22:00",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-17-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-17",
+        "slot": "22:00",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-18-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-18",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-18-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-18",
+        "slot": "22:00",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-19-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-19",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-19-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-19",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-20-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-20",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-20-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-20",
+        "slot": "22:00",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-01-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-01",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-02-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-02",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-03-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-03",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-04-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-04",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-05-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-05",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-06-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-06",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-07-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-07",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-08-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-08",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-09-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-09",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-10-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-10",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-11-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-11",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-12-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-12",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-13-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-13",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-14-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-14",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-15-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-15",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-16-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-16",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-17-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-17",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-18-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-18",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-19-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-19",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-20-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-20",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-05-mo-03",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-05",
+        "motive": "mo-03",
+        "value": true
+      }
+    },
+    {
+      "id": "a-07-mo-03",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-07",
+        "motive": "mo-03",
+        "value": true
+      }
+    },
+    {
+      "id": "a-10-mo-03",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-10",
+        "motive": "mo-03",
+        "value": true
+      }
+    },
+    {
+      "id": "a-11-mo-01",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-11",
+        "motive": "mo-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-18-mo-02",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-18",
+        "motive": "mo-02",
+        "value": true
+      }
+    },
+    {
+      "id": "a-19-mo-01",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-19",
+        "motive": "mo-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-19-mo-02",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-19",
+        "motive": "mo-02",
+        "value": false
+      }
+    },
+    {
+      "id": "a-19-mo-03",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-19",
+        "motive": "mo-03",
+        "value": false
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e-register",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-01-means",
+        "a-02-means",
+        "a-03-means",
+        "a-04-means",
+        "a-05-means",
+        "a-06-means",
+        "a-07-means",
+        "a-08-means",
+        "a-09-means",
+        "a-10-means",
+        "a-11-means",
+        "a-12-means",
+        "a-13-means",
+        "a-14-means",
+        "a-15-means",
+        "a-16-means",
+        "a-17-means",
+        "a-18-means",
+        "a-19-means",
+        "a-20-means"
+      ],
+      "text": {
+        "en": "Register for \"A bath towel\": held by Hina Goto, Daichi Kondo, Hiroshi Nakamura, Kota Fujiwara and Emi Fujita. Nobody else holds one.",
+        "zh": "“一条沐浴毛巾”登记：持有者为后藤雏、近藤大、中浩司、藤原航、藤田惠。其他人都没有。"
+      }
+    },
+    {
+      "id": "e-papers-01",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-11-mo-01"
+      ],
+      "text": {
+        "en": "The victim's papers: \"Someone stood to lose their place in the inn if a secret was exposed.\" This is true of Hiroshi Nakamura.",
+        "zh": "死者的文件：“如果一个秘密被揭露，有人本可能失去他在旅馆中的地位。”符合这一条的有中浩司。"
+      }
+    },
+    {
+      "id": "e-papers-02",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-18-mo-02"
+      ],
+      "text": {
+        "en": "The victim's papers: \"Someone stood to avoid paying a debt if the victim died.\" This is true of Kota Fujiwara.",
+        "zh": "死者的文件：“如果受害者死亡，有人本可以免于偿还一笔债务。”符合这一条的有藤原航。"
+      }
+    },
+    {
+      "id": "e-papers-03",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-05-mo-03",
+        "a-07-mo-03",
+        "a-10-mo-03"
+      ],
+      "text": {
+        "en": "The victim's papers: \"Someone stood to gain money if the victim died.\" This is true of Sora Watanabe, Hina Goto and Daichi Kondo.",
+        "zh": "死者的文件：“如果受害者死亡，有人本可以获得金钱。”符合这一条的有渡边空、后藤雏、近藤大。"
+      }
+    },
+    {
+      "id": "e-papers-none",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-19-mo-01",
+        "a-19-mo-02",
+        "a-19-mo-03"
+      ],
+      "text": {
+        "en": "The victim's papers give Emi Fujita none of the listed motives.",
+        "zh": "死者的文件表明，藤田惠不符合上述任何一条动机。"
+      }
+    },
+    {
+      "id": "e-keeper",
+      "kind": "record",
+      "authoritative": false,
+      "proves": [],
+      "text": {
+        "en": "The record of who was in the grand bathhouse is kept by Renji Hayashi. Hear their account first.",
+        "zh": "大浴场的出入记录由林莲二保管。先听听这个人的说法。"
+      }
+    },
+    {
+      "id": "e-room-01",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-04-was",
+        "a-07-was"
+      ],
+      "text": {
+        "en": "Grand Bathhouse, 22:00: Asuka Hashimoto and Hina Goto were here.",
+        "zh": "大浴场，22:00：桥明日、后藤雏在这里。"
+      }
+    },
+    {
+      "id": "e-room-02",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-03-was",
+        "a-08-was",
+        "a-09-was",
+        "a-18-was"
+      ],
+      "text": {
+        "en": "Open Air Bath, 22:00: Akira Kobayashi, Ryo Ishikawa, Takeshi Ikeda and Kota Fujiwara were here.",
+        "zh": "露天浴，22:00：小林亮、石川凉、池田武、藤原航在这里。"
+      }
+    },
+    {
+      "id": "e-room-03",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-06-was",
+        "a-17-was"
+      ],
+      "text": {
+        "en": "Cedar Guest Room, 22:00: Nana Ogawa and Yuki Sato were here.",
+        "zh": "雪松客房，22:00：小川娜、佐藤雪在这里。"
+      }
+    },
+    {
+      "id": "e-room-04",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-02-was",
+        "a-13-was",
+        "a-15-was"
+      ],
+      "text": {
+        "en": "Stone Kitchen, 22:00: Kaito Mori, Sakura Tani and Daiki Kimura were here.",
+        "zh": "石头厨房，22:00：森海翔、谷樱、木村大在这里。"
+      }
+    },
+    {
+      "id": "e-room-05",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-10-was",
+        "a-12-was",
+        "a-16-was"
+      ],
+      "text": {
+        "en": "Ink Study Room, 22:00: Daichi Kondo, Haruka Ito and Sosuke Okada were here.",
+        "zh": "墨香书房，22:00：近藤大、伊藤遥、冈田奏在这里。"
+      }
+    },
+    {
+      "id": "e-room-06",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-01-was",
+        "a-05-was",
+        "a-11-was",
+        "a-14-was",
+        "a-19-was",
+        "a-20-was"
+      ],
+      "text": {
+        "en": "Maple Lobby, 22:00: Renji Hayashi, Sora Watanabe, Hiroshi Nakamura, Kenji Tanaka, Emi Fujita and Yuna Maeda were here.",
+        "zh": "枫叶大厅，22:00：林莲二、渡边空、中浩司、田健明、藤田惠、前田由在这里。"
+      }
+    }
+  ],
+  "briefing": {
+    "evidence": [
+      "e-register",
+      "e-papers-01",
+      "e-papers-02",
+      "e-papers-03",
+      "e-papers-none",
+      "e-keeper"
+    ]
+  },
+  "actions": {
+    "topics": [
+      {
+        "id": "t-01",
+        "suspect": "s-01",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-01-says"
+        ]
+      },
+      {
+        "id": "t-02",
+        "suspect": "s-02",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-02-says"
+        ]
+      },
+      {
+        "id": "t-03",
+        "suspect": "s-03",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-03-says"
+        ]
+      },
+      {
+        "id": "t-04",
+        "suspect": "s-04",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-04-says"
+        ]
+      },
+      {
+        "id": "t-05",
+        "suspect": "s-05",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-05-says"
+        ]
+      },
+      {
+        "id": "t-06",
+        "suspect": "s-06",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-06-says"
+        ]
+      },
+      {
+        "id": "t-07",
+        "suspect": "s-07",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-07-says"
+        ]
+      },
+      {
+        "id": "t-08",
+        "suspect": "s-08",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-08-says"
+        ]
+      },
+      {
+        "id": "t-09",
+        "suspect": "s-09",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-09-says"
+        ]
+      },
+      {
+        "id": "t-10",
+        "suspect": "s-10",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-10-says"
+        ]
+      },
+      {
+        "id": "t-11",
+        "suspect": "s-11",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-11-says"
+        ]
+      },
+      {
+        "id": "t-12",
+        "suspect": "s-12",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-12-says"
+        ]
+      },
+      {
+        "id": "t-13",
+        "suspect": "s-13",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-13-says"
+        ]
+      },
+      {
+        "id": "t-14",
+        "suspect": "s-14",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-14-says"
+        ]
+      },
+      {
+        "id": "t-15",
+        "suspect": "s-15",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-15-says"
+        ]
+      },
+      {
+        "id": "t-16",
+        "suspect": "s-16",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-16-says"
+        ]
+      },
+      {
+        "id": "t-17",
+        "suspect": "s-17",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-17-says"
+        ]
+      },
+      {
+        "id": "t-18",
+        "suspect": "s-18",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-18-says"
+        ]
+      },
+      {
+        "id": "t-19",
+        "suspect": "s-19",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-19-says"
+        ]
+      },
+      {
+        "id": "t-20",
+        "suspect": "s-20",
+        "label": {
+          "en": "Where were you at 22:00?",
+          "zh": "22:00 你在哪里？"
+        },
+        "yields": [
+          "a-20-says"
+        ]
+      }
+    ],
+    "inspections": [
+      {
+        "id": "i-01",
+        "label": {
+          "en": "Check who was in the grand bathhouse at 22:00",
+          "zh": "查看 22:00 谁在大浴场"
+        },
+        "yields": [
+          "e-room-01"
+        ],
+        "requires": [
+          "a-01-says"
+        ]
+      },
+      {
+        "id": "i-02",
+        "label": {
+          "en": "Check who was in the open air bath at 22:00",
+          "zh": "查看 22:00 谁在露天浴"
+        },
+        "yields": [
+          "e-room-02"
+        ]
+      },
+      {
+        "id": "i-03",
+        "label": {
+          "en": "Check who was in the cedar guest room at 22:00",
+          "zh": "查看 22:00 谁在雪松客房"
+        },
+        "yields": [
+          "e-room-03"
+        ]
+      },
+      {
+        "id": "i-04",
+        "label": {
+          "en": "Check who was in the stone kitchen at 22:00",
+          "zh": "查看 22:00 谁在石头厨房"
+        },
+        "yields": [
+          "e-room-04"
+        ]
+      },
+      {
+        "id": "i-05",
+        "label": {
+          "en": "Check who was in the ink study room at 22:00",
+          "zh": "查看 22:00 谁在墨香书房"
+        },
+        "yields": [
+          "e-room-05"
+        ]
+      },
+      {
+        "id": "i-06",
+        "label": {
+          "en": "Check who was in the maple lobby at 22:00",
+          "zh": "查看 22:00 谁在枫叶大厅"
+        },
+        "yields": [
+          "e-room-06"
+        ]
+      }
+    ]
+  },
+  "culprit": {
+    "suspect": "s-07",
+    "motive": "mo-03"
+  },
+  "sessionCap": 26
+}

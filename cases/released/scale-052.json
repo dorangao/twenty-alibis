@@ -1,0 +1,1652 @@
+{
+  "id": "scale-052",
+  "title": {
+    "en": "The Severed Carpet",
+    "zh": "被剪断的挂毯"
+  },
+  "setting": {
+    "en": "A carpet-weaving house on the night a great carpet is cut from the loom.",
+    "zh": "一座挂毯织造作坊，在大挂毯从织机上剪下之夜。"
+  },
+  "slots": [
+    "21:30",
+    "21:50",
+    "22:10"
+  ],
+  "locations": [
+    {
+      "id": "l-01",
+      "name": {
+        "en": "Weaving Hall",
+        "zh": "织造大厅"
+      },
+      "adjacent": [
+        "l-02",
+        "l-03"
+      ]
+    },
+    {
+      "id": "l-02",
+      "name": {
+        "en": "Loom Room",
+        "zh": "织机房"
+      },
+      "adjacent": [
+        "l-01",
+        "l-04",
+        "l-05"
+      ]
+    },
+    {
+      "id": "l-03",
+      "name": {
+        "en": "Dyeing Room",
+        "zh": "染色间"
+      },
+      "adjacent": [
+        "l-01",
+        "l-06"
+      ]
+    },
+    {
+      "id": "l-04",
+      "name": {
+        "en": "Cutting Room",
+        "zh": "裁剪间"
+      },
+      "adjacent": [
+        "l-02",
+        "l-05",
+        "l-06"
+      ]
+    },
+    {
+      "id": "l-05",
+      "name": {
+        "en": "Storage Room",
+        "zh": "储物间"
+      },
+      "adjacent": [
+        "l-02",
+        "l-04"
+      ]
+    },
+    {
+      "id": "l-06",
+      "name": {
+        "en": "Sleeping Chamber",
+        "zh": "宿舍卧房"
+      },
+      "adjacent": [
+        "l-03",
+        "l-04"
+      ]
+    }
+  ],
+  "victim": {
+    "name": {
+      "en": "Tobias Bellamy",
+      "zh": "唐天佑"
+    },
+    "death": {
+      "slot": "21:50",
+      "location": "l-01"
+    },
+    "found": {
+      "slot": "22:10",
+      "location": "l-01"
+    },
+    "means": "m-01",
+    "cause": {
+      "en": "The victim died from a stab wound to the chest inflicted with a pair of weaving shears. When the great carpet was cut from its loom, the shaken wool dust hung so thickly in the air that no one could be seen even standing beside them.",
+      "zh": "受害者胸口被一把织锦剪刀刺伤致死。当大挂毯从织机上剪下时，抖落的羊毛尘埃在空中如此浓重，以致即使站在身边也看不见任何人。"
+    }
+  },
+  "means": [
+    {
+      "id": "m-01",
+      "name": {
+        "en": "A pair of weaving shears",
+        "zh": "一把织锦剪刀"
+      }
+    }
+  ],
+  "motives": [
+    {
+      "id": "mo-01",
+      "text": {
+        "en": "To claim a reward promised for delivering the great carpet intact.",
+        "zh": "得到一笔许诺给完好交付大挂毯者的报偿。"
+      }
+    },
+    {
+      "id": "mo-02",
+      "text": {
+        "en": "To save a job that would be lost if the great carpet were ruined.",
+        "zh": "保住一份如果大挂毯被毁就会失去的工作。"
+      }
+    },
+    {
+      "id": "mo-03",
+      "text": {
+        "en": "To avoid paying a debt that would be called in if the carpet were lost.",
+        "zh": "避免在挂毯丢失时被要求清偿的一笔债务。"
+      }
+    }
+  ],
+  "suspects": [
+    {
+      "id": "s-01",
+      "name": {
+        "en": "Quincy Stonebridge",
+        "zh": "梁嘉文"
+      },
+      "role": {
+        "en": "Weaving Assistant",
+        "zh": "织工助手"
+      },
+      "persona": {
+        "en": "Speaks energetically and informally, moving about restlessly.",
+        "zh": "说话精力充沛而随意，坐立不安地走动。"
+      },
+      "whereabouts": {
+        "21:30": "l-05",
+        "21:50": "l-05",
+        "22:10": "l-05"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-01"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-02",
+      "name": {
+        "en": "Ignatius Falkner",
+        "zh": "徐明哲"
+      },
+      "role": {
+        "en": "Store Keeper",
+        "zh": "仓储保管员"
+      },
+      "persona": {
+        "en": "Speaks firmly and precisely, standing very still.",
+        "zh": "说话坚定而准确，站立时一动不动。"
+      },
+      "whereabouts": {
+        "21:30": "l-05",
+        "21:50": "l-04",
+        "22:10": "l-04"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-03",
+      "name": {
+        "en": "Kasper Hawthorne",
+        "zh": "马浩然"
+      },
+      "role": {
+        "en": "Quality Inspector",
+        "zh": "质检员"
+      },
+      "persona": {
+        "en": "Speaks in a calm, matter-of-fact way, with steady eye contact.",
+        "zh": "说话平静务实，目光稳定地注视对方。"
+      },
+      "whereabouts": {
+        "21:30": "l-04",
+        "21:50": "l-02",
+        "22:10": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-04",
+      "name": {
+        "en": "Delphine Ravensworth",
+        "zh": "吴秀英"
+      },
+      "role": {
+        "en": "Wool Sorter",
+        "zh": "分毛工"
+      },
+      "persona": {
+        "en": "Speaks crisply and directly, with a sharp, neat manner.",
+        "zh": "说话干脆直接，举止利落严整。"
+      },
+      "whereabouts": {
+        "21:30": "l-03",
+        "21:50": "l-06",
+        "22:10": "l-06"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-05",
+      "name": {
+        "en": "Octavian Pemberton",
+        "zh": "何子豪"
+      },
+      "role": {
+        "en": "Gate Guard",
+        "zh": "门卫"
+      },
+      "persona": {
+        "en": "Speaks grandly and deliberately, as if addressing a crowd.",
+        "zh": "说话郑重而缓慢，仿佛在对人群演说。"
+      },
+      "whereabouts": {
+        "21:30": "l-03",
+        "21:50": "l-03",
+        "22:10": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-06",
+      "name": {
+        "en": "Josephine Grimsby",
+        "zh": "孙雨桐"
+      },
+      "role": {
+        "en": "Cleaning Worker",
+        "zh": "清洁工"
+      },
+      "persona": {
+        "en": "Speaks softly but eagerly, leaning forward as she talks.",
+        "zh": "说话轻声却热切，谈话时身体前倾。"
+      },
+      "whereabouts": {
+        "21:30": "l-01",
+        "21:50": "l-01",
+        "22:10": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-07",
+      "name": {
+        "en": "Silas Underhill",
+        "zh": "郑一凡"
+      },
+      "role": {
+        "en": "Loom Repairer",
+        "zh": "织机修理工"
+      },
+      "persona": {
+        "en": "Speaks in a dry, humorous tone, raising one eyebrow.",
+        "zh": "用干燥幽默的语气说话，挑起一边眉毛。"
+      },
+      "whereabouts": {
+        "21:30": "l-02",
+        "21:50": "l-02",
+        "22:10": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-08",
+      "name": {
+        "en": "Alistair Fenwick",
+        "zh": "陈志远"
+      },
+      "role": {
+        "en": "Master Weaver",
+        "zh": "主织工"
+      },
+      "persona": {
+        "en": "Speaks slowly and quietly, choosing each word with care.",
+        "zh": "说话缓慢而轻声，仔细斟酌每一个词。"
+      },
+      "whereabouts": {
+        "21:30": "l-02",
+        "21:50": "l-01",
+        "22:10": "l-01"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-02"
+      ],
+      "lies": [
+        "a-08-says"
+      ]
+    },
+    {
+      "id": "s-09",
+      "name": {
+        "en": "Fenella Merrick",
+        "zh": "杨丽华"
+      },
+      "role": {
+        "en": "Carpet Cutter",
+        "zh": "剪毯工"
+      },
+      "persona": {
+        "en": "Speaks brightly and cheerfully, smiling throughout.",
+        "zh": "说话明快愉悦，始终带着微笑。"
+      },
+      "whereabouts": {
+        "21:30": "l-04",
+        "21:50": "l-02",
+        "22:10": "l-02"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-01"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-10",
+      "name": {
+        "en": "Edmund Blackwood",
+        "zh": "刘俊杰"
+      },
+      "role": {
+        "en": "Pattern Designer",
+        "zh": "纹样设计师"
+      },
+      "persona": {
+        "en": "Speaks thoughtfully, pausing often before answering.",
+        "zh": "说话时常思考，回答前经常停顿。"
+      },
+      "whereabouts": {
+        "21:30": "l-02",
+        "21:50": "l-02",
+        "22:10": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-11",
+      "name": {
+        "en": "Theodora Vickers",
+        "zh": "谢梦琪"
+      },
+      "role": {
+        "en": "House Steward",
+        "zh": "管家"
+      },
+      "persona": {
+        "en": "Speaks reservedly and formally, keeping her hands clasped.",
+        "zh": "说话保留而正式，双手交叉放在身前。"
+      },
+      "whereabouts": {
+        "21:30": "l-06",
+        "21:50": "l-03",
+        "22:10": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-12",
+      "name": {
+        "en": "Nerissa Lockwood",
+        "zh": "郭婉婷"
+      },
+      "role": {
+        "en": "Accounting Clerk",
+        "zh": "账房文员"
+      },
+      "persona": {
+        "en": "Speaks quietly and shyly, often looking down.",
+        "zh": "说话轻声而腼腆，经常低着头。"
+      },
+      "whereabouts": {
+        "21:30": "l-02",
+        "21:50": "l-04",
+        "22:10": "l-04"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-13",
+      "name": {
+        "en": "Rosalind Thistledown",
+        "zh": "宋思远"
+      },
+      "role": {
+        "en": "Thread Supplier",
+        "zh": "纱线供应商"
+      },
+      "persona": {
+        "en": "Speaks gently and thoughtfully, tilting her head while listening.",
+        "zh": "说话温和 thoughtful，聆听时歪着头。"
+      },
+      "whereabouts": {
+        "21:30": "l-05",
+        "21:50": "l-05",
+        "22:10": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-14",
+      "name": {
+        "en": "Harriet Ellery",
+        "zh": "周小燕"
+      },
+      "role": {
+        "en": "Apprentice Weaver",
+        "zh": "学徒织工"
+      },
+      "persona": {
+        "en": "Speaks politely and gently, nodding while listening.",
+        "zh": "说话礼貌而温和，聆听时点头。"
+      },
+      "whereabouts": {
+        "21:30": "l-01",
+        "21:50": "l-01",
+        "22:10": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-15",
+      "name": {
+        "en": "Cornelius Ashcombe",
+        "zh": "黄建国"
+      },
+      "role": {
+        "en": "Dye Mixer",
+        "zh": "染料调配工"
+      },
+      "persona": {
+        "en": "Speaks in a low, formal tone, rarely raising his voice.",
+        "zh": "用低沉正式的语气说话，很少提高声音。"
+      },
+      "whereabouts": {
+        "21:30": "l-03",
+        "21:50": "l-01",
+        "22:10": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-16",
+      "name": {
+        "en": "Leonora Ironbridge",
+        "zh": "朱静怡"
+      },
+      "role": {
+        "en": "Shuttle Maker",
+        "zh": "梭子工匠"
+      },
+      "persona": {
+        "en": "Speaks elegantly and slowly, with careful, graceful gestures.",
+        "zh": "说话优雅缓慢，手势谨慎而优美。"
+      },
+      "whereabouts": {
+        "21:30": "l-04",
+        "21:50": "l-04",
+        "22:10": "l-04"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-17",
+      "name": {
+        "en": "Mortimer Kellerman",
+        "zh": "胡永强"
+      },
+      "role": {
+        "en": "Silk Trader",
+        "zh": "丝绸商人"
+      },
+      "persona": {
+        "en": "Speaks bluntly and loudly, pointing as he emphasizes his words.",
+        "zh": "说话直率而大声，强调时用手指向前方。"
+      },
+      "whereabouts": {
+        "21:30": "l-01",
+        "21:50": "l-01",
+        "22:10": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-18",
+      "name": {
+        "en": "Penelope Radcliffe",
+        "zh": "罗欣怡"
+      },
+      "role": {
+        "en": "Cook",
+        "zh": "厨师"
+      },
+      "persona": {
+        "en": "Speaks kindly and patiently, maintaining a relaxed posture.",
+        "zh": "说话亲切耐心，姿态放松。"
+      },
+      "whereabouts": {
+        "21:30": "l-06",
+        "21:50": "l-04",
+        "22:10": "l-04"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-19",
+      "name": {
+        "en": "Beatrice Hartley",
+        "zh": "林晓梅"
+      },
+      "role": {
+        "en": "Loom Technician",
+        "zh": "织机工"
+      },
+      "persona": {
+        "en": "Speaks warmly and quickly, gesturing as she talks.",
+        "zh": "说话热情而快速，谈话时手势很多。"
+      },
+      "whereabouts": {
+        "21:30": "l-04",
+        "21:50": "l-04",
+        "22:10": "l-04"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-02"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-20",
+      "name": {
+        "en": "Gideon Dunmore",
+        "zh": "赵文博"
+      },
+      "role": {
+        "en": "Yarn Winder",
+        "zh": "络纱工"
+      },
+      "persona": {
+        "en": "Speaks gruffly and briefly, keeping his arms folded.",
+        "zh": "说话粗声短促，双臂交叉抱着。"
+      },
+      "whereabouts": {
+        "21:30": "l-02",
+        "21:50": "l-02",
+        "22:10": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a-01-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-01",
+        "slot": "21:50",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-01-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-01",
+        "slot": "21:50",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-02-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-02",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-02-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-02",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-03-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-03",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-03-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-03",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-04-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-04",
+        "slot": "21:50",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-04-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-04",
+        "slot": "21:50",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-05-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-05",
+        "slot": "21:50",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-05-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-05",
+        "slot": "21:50",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-06-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-06",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-06-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-06",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-07-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-07",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-07-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-07",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-08-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-08",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-08-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-08",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-09-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-09",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-09-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-09",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-10-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-10",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-10-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-10",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-11-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-11",
+        "slot": "21:50",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-11-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-11",
+        "slot": "21:50",
+        "location": "l-03"
+      }
+    },
+    {
+      "id": "a-12-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-12",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-12-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-12",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-13-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-13",
+        "slot": "21:50",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-13-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-13",
+        "slot": "21:50",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-14-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-14",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-14-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-14",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-15-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-15",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-15-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-15",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-16-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-16",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-16-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-16",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-17-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-17",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-17-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-17",
+        "slot": "21:50",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-18-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-18",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-18-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-18",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-19-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-19",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-19-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-19",
+        "slot": "21:50",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-20-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-20",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-20-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-20",
+        "slot": "21:50",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-01-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-01",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-02-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-02",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-03-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-03",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-04-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-04",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-05-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-05",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-06-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-06",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-07-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-07",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-08-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-08",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-09-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-09",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-10-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-10",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-11-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-11",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-12-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-12",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-13-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-13",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-14-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-14",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-15-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-15",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-16-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-16",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-17-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-17",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-18-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-18",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-19-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-19",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-20-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-20",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-01-mo-01",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-01",
+        "motive": "mo-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-08-mo-02",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-08",
+        "motive": "mo-02",
+        "value": true
+      }
+    },
+    {
+      "id": "a-09-mo-01",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-09",
+        "motive": "mo-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-19-mo-02",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-19",
+        "motive": "mo-02",
+        "value": true
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e-register",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-01-means",
+        "a-02-means",
+        "a-03-means",
+        "a-04-means",
+        "a-05-means",
+        "a-06-means",
+        "a-07-means",
+        "a-08-means",
+        "a-09-means",
+        "a-10-means",
+        "a-11-means",
+        "a-12-means",
+        "a-13-means",
+        "a-14-means",
+        "a-15-means",
+        "a-16-means",
+        "a-17-means",
+        "a-18-means",
+        "a-19-means",
+        "a-20-means"
+      ],
+      "text": {
+        "en": "Register for \"A pair of weaving shears\": held by Quincy Stonebridge, Alistair Fenwick, Fenella Merrick and Beatrice Hartley. Nobody else holds one.",
+        "zh": "“一把织锦剪刀”登记：持有者为梁嘉文、陈志远、杨丽华、林晓梅。其他人都没有。"
+      }
+    },
+    {
+      "id": "e-papers-01",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-01-mo-01",
+        "a-09-mo-01"
+      ],
+      "text": {
+        "en": "The victim's papers: \"To claim a reward promised for delivering the great carpet intact.\" This is true of Quincy Stonebridge and Fenella Merrick.",
+        "zh": "死者的文件：“得到一笔许诺给完好交付大挂毯者的报偿。”符合这一条的有梁嘉文、杨丽华。"
+      }
+    },
+    {
+      "id": "e-papers-02",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-08-mo-02",
+        "a-19-mo-02"
+      ],
+      "text": {
+        "en": "The victim's papers: \"To save a job that would be lost if the great carpet were ruined.\" This is true of Alistair Fenwick and Beatrice Hartley.",
+        "zh": "死者的文件：“保住一份如果大挂毯被毁就会失去的工作。”符合这一条的有陈志远、林晓梅。"
+      }
+    },
+    {
+      "id": "e-keeper",
+      "kind": "record",
+      "authoritative": false,
+      "proves": [],
+      "text": {
+        "en": "The record of who was in the weaving hall is kept by Ignatius Falkner. Hear their account first.",
+        "zh": "织造大厅的出入记录由徐明哲保管。先听听这个人的说法。"
+      }
+    },
+    {
+      "id": "e-room-01",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-06-was",
+        "a-08-was",
+        "a-14-was",
+        "a-15-was",
+        "a-17-was"
+      ],
+      "text": {
+        "en": "Weaving Hall, 21:50: Josephine Grimsby, Alistair Fenwick, Harriet Ellery, Cornelius Ashcombe and Mortimer Kellerman were here.",
+        "zh": "织造大厅，21:50：孙雨桐、陈志远、周小燕、黄建国、胡永强在这里。"
+      }
+    },
+    {
+      "id": "e-room-02",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-03-was",
+        "a-07-was",
+        "a-09-was",
+        "a-10-was",
+        "a-20-was"
+      ],
+      "text": {
+        "en": "Loom Room, 21:50: Kasper Hawthorne, Silas Underhill, Fenella Merrick, Edmund Blackwood and Gideon Dunmore were here.",
+        "zh": "织机房，21:50：马浩然、郑一凡、杨丽华、刘俊杰、赵文博在这里。"
+      }
+    },
+    {
+      "id": "e-room-03",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-05-was",
+        "a-11-was"
+      ],
+      "text": {
+        "en": "Dyeing Room, 21:50: Octavian Pemberton and Theodora Vickers were here.",
+        "zh": "染色间，21:50：何子豪、谢梦琪在这里。"
+      }
+    },
+    {
+      "id": "e-room-04",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-02-was",
+        "a-12-was",
+        "a-16-was",
+        "a-18-was",
+        "a-19-was"
+      ],
+      "text": {
+        "en": "Cutting Room, 21:50: Ignatius Falkner, Nerissa Lockwood, Leonora Ironbridge, Penelope Radcliffe and Beatrice Hartley were here.",
+        "zh": "裁剪间，21:50：徐明哲、郭婉婷、朱静怡、罗欣怡、林晓梅在这里。"
+      }
+    },
+    {
+      "id": "e-room-05",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-01-was",
+        "a-13-was"
+      ],
+      "text": {
+        "en": "Storage Room, 21:50: Quincy Stonebridge and Rosalind Thistledown were here.",
+        "zh": "储物间，21:50：梁嘉文、宋思远在这里。"
+      }
+    },
+    {
+      "id": "e-room-06",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-04-was"
+      ],
+      "text": {
+        "en": "Sleeping Chamber, 21:50: Delphine Ravensworth was here.",
+        "zh": "宿舍卧房，21:50：吴秀英在这里。"
+      }
+    }
+  ],
+  "briefing": {
+    "evidence": [
+      "e-register",
+      "e-papers-01",
+      "e-papers-02",
+      "e-keeper"
+    ]
+  },
+  "actions": {
+    "topics": [
+      {
+        "id": "t-01",
+        "suspect": "s-01",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-01-says"
+        ]
+      },
+      {
+        "id": "t-02",
+        "suspect": "s-02",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-02-says"
+        ]
+      },
+      {
+        "id": "t-03",
+        "suspect": "s-03",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-03-says"
+        ]
+      },
+      {
+        "id": "t-04",
+        "suspect": "s-04",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-04-says"
+        ]
+      },
+      {
+        "id": "t-05",
+        "suspect": "s-05",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-05-says"
+        ]
+      },
+      {
+        "id": "t-06",
+        "suspect": "s-06",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-06-says"
+        ]
+      },
+      {
+        "id": "t-07",
+        "suspect": "s-07",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-07-says"
+        ]
+      },
+      {
+        "id": "t-08",
+        "suspect": "s-08",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-08-says"
+        ]
+      },
+      {
+        "id": "t-09",
+        "suspect": "s-09",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-09-says"
+        ]
+      },
+      {
+        "id": "t-10",
+        "suspect": "s-10",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-10-says"
+        ]
+      },
+      {
+        "id": "t-11",
+        "suspect": "s-11",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-11-says"
+        ]
+      },
+      {
+        "id": "t-12",
+        "suspect": "s-12",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-12-says"
+        ]
+      },
+      {
+        "id": "t-13",
+        "suspect": "s-13",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-13-says"
+        ]
+      },
+      {
+        "id": "t-14",
+        "suspect": "s-14",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-14-says"
+        ]
+      },
+      {
+        "id": "t-15",
+        "suspect": "s-15",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-15-says"
+        ]
+      },
+      {
+        "id": "t-16",
+        "suspect": "s-16",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-16-says"
+        ]
+      },
+      {
+        "id": "t-17",
+        "suspect": "s-17",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-17-says"
+        ]
+      },
+      {
+        "id": "t-18",
+        "suspect": "s-18",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-18-says"
+        ]
+      },
+      {
+        "id": "t-19",
+        "suspect": "s-19",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-19-says"
+        ]
+      },
+      {
+        "id": "t-20",
+        "suspect": "s-20",
+        "label": {
+          "en": "Where were you at 21:50?",
+          "zh": "21:50 你在哪里？"
+        },
+        "yields": [
+          "a-20-says"
+        ]
+      }
+    ],
+    "inspections": [
+      {
+        "id": "i-01",
+        "label": {
+          "en": "Check who was in the weaving hall at 21:50",
+          "zh": "查看 21:50 谁在织造大厅"
+        },
+        "yields": [
+          "e-room-01"
+        ],
+        "requires": [
+          "a-02-says"
+        ]
+      },
+      {
+        "id": "i-02",
+        "label": {
+          "en": "Check who was in the loom room at 21:50",
+          "zh": "查看 21:50 谁在织机房"
+        },
+        "yields": [
+          "e-room-02"
+        ]
+      },
+      {
+        "id": "i-03",
+        "label": {
+          "en": "Check who was in the dyeing room at 21:50",
+          "zh": "查看 21:50 谁在染色间"
+        },
+        "yields": [
+          "e-room-03"
+        ]
+      },
+      {
+        "id": "i-04",
+        "label": {
+          "en": "Check who was in the cutting room at 21:50",
+          "zh": "查看 21:50 谁在裁剪间"
+        },
+        "yields": [
+          "e-room-04"
+        ]
+      },
+      {
+        "id": "i-05",
+        "label": {
+          "en": "Check who was in the storage room at 21:50",
+          "zh": "查看 21:50 谁在储物间"
+        },
+        "yields": [
+          "e-room-05"
+        ]
+      },
+      {
+        "id": "i-06",
+        "label": {
+          "en": "Check who was in the sleeping chamber at 21:50",
+          "zh": "查看 21:50 谁在宿舍卧房"
+        },
+        "yields": [
+          "e-room-06"
+        ]
+      }
+    ]
+  },
+  "culprit": {
+    "suspect": "s-08",
+    "motive": "mo-02"
+  },
+  "sessionCap": 26
+}

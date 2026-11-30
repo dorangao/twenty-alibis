@@ -1,0 +1,1661 @@
+{
+  "id": "scale-029",
+  "title": {
+    "en": "The Swarm in the Farmhouse",
+    "zh": "农舍蜂群之谜"
+  },
+  "setting": {
+    "en": "A beekeepers' farmhouse on the night the hives are moved.",
+    "zh": "在蜂箱搬迁之夜的养蜂人农舍。"
+  },
+  "slots": [
+    "21:00",
+    "21:20",
+    "21:40"
+  ],
+  "locations": [
+    {
+      "id": "l-01",
+      "name": {
+        "en": "Kitchen",
+        "zh": "厨房"
+      },
+      "adjacent": [
+        "l-05",
+        "l-03"
+      ]
+    },
+    {
+      "id": "l-02",
+      "name": {
+        "en": "Apiary Office",
+        "zh": "蜂房办公室"
+      },
+      "adjacent": [
+        "l-05",
+        "l-06"
+      ]
+    },
+    {
+      "id": "l-03",
+      "name": {
+        "en": "Honey Store Room",
+        "zh": "蜂蜜储藏间"
+      },
+      "adjacent": [
+        "l-01"
+      ]
+    },
+    {
+      "id": "l-04",
+      "name": {
+        "en": "Beekeepers Bedroom",
+        "zh": "蜂农卧室"
+      },
+      "adjacent": [
+        "l-05",
+        "l-06"
+      ]
+    },
+    {
+      "id": "l-05",
+      "name": {
+        "en": "Front Parlour",
+        "zh": "前客厅"
+      },
+      "adjacent": [
+        "l-01",
+        "l-02",
+        "l-04"
+      ]
+    },
+    {
+      "id": "l-06",
+      "name": {
+        "en": "Cellar",
+        "zh": "地窖"
+      },
+      "adjacent": [
+        "l-02",
+        "l-04"
+      ]
+    }
+  ],
+  "victim": {
+    "name": {
+      "en": "Alistair Fenwick",
+      "zh": "费思"
+    },
+    "death": {
+      "slot": "21:20",
+      "location": "l-05"
+    },
+    "found": {
+      "slot": "21:40",
+      "location": "l-05"
+    },
+    "means": "m-01",
+    "cause": {
+      "en": "The victim died from dozens of bee stings delivered by bees shaken from a movable hive frame. While the hives are being moved, dense clouds of bees and smoker smoke fill the whole farmhouse and hide every face from view.",
+      "zh": "受害者死于可移动蜂箱框中摇出的蜜蜂所致的数十处蜂蜇。在蜂箱搬迁过程中，密集的蜂群和熏烟弥漫整个农舍，遮住了所有人的面孔。"
+    }
+  },
+  "means": [
+    {
+      "id": "m-01",
+      "name": {
+        "en": "A movable hive frame carrying live bees",
+        "zh": "一框装着活蜜蜂的可移动蜂箱框"
+      }
+    }
+  ],
+  "motives": [
+    {
+      "id": "mo-01",
+      "text": {
+        "en": "They stood to lose their place working at the farmhouse.",
+        "zh": "他们可能失去在农舍工作的职位。"
+      }
+    },
+    {
+      "id": "mo-02",
+      "text": {
+        "en": "They stood to gain control of the beekeeping business.",
+        "zh": "他们可能获得养蜂生意的控制权。"
+      }
+    },
+    {
+      "id": "mo-03",
+      "text": {
+        "en": "They stood to gain a larger share of the honey harvest profits.",
+        "zh": "他们可能获得更大份额的蜂蜜收成利润。"
+      }
+    }
+  ],
+  "suspects": [
+    {
+      "id": "s-01",
+      "name": {
+        "en": "Josephine Kettlewell",
+        "zh": "马芳"
+      },
+      "role": {
+        "en": "Dairy Worker",
+        "zh": "奶制品工人"
+      },
+      "persona": {
+        "en": "Speaks cheerfully and continuously, bustling about with quick steps.",
+        "zh": "说话愉快连珠炮，脚步轻快地忙来忙去。"
+      },
+      "whereabouts": {
+        "21:00": "l-05",
+        "21:20": "l-05",
+        "21:40": "l-05"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-02",
+      "name": {
+        "en": "Henrietta Featherstone",
+        "zh": "胡勇"
+      },
+      "role": {
+        "en": "Housekeeper Assistant",
+        "zh": "管家助理"
+      },
+      "persona": {
+        "en": "Speaks primly and politely, holding herself still and neatly.",
+        "zh": "说话一板一眼而客气，站姿端正整洁。"
+      },
+      "whereabouts": {
+        "21:00": "l-05",
+        "21:20": "l-01",
+        "21:40": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-03",
+      "name": {
+        "en": "Reginald Holloway",
+        "zh": "陈杰"
+      },
+      "role": {
+        "en": "Cook",
+        "zh": "厨师"
+      },
+      "persona": {
+        "en": "Speaks warmly and expansively, gesturing broadly as he talks.",
+        "zh": "说话热情开朗，谈话时手势大幅张扬。"
+      },
+      "whereabouts": {
+        "21:00": "l-02",
+        "21:20": "l-02",
+        "21:40": "l-02"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-02"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-04",
+      "name": {
+        "en": "Ambrose Thornbury",
+        "zh": "黄敏"
+      },
+      "role": {
+        "en": "Farmhand",
+        "zh": "农场短工"
+      },
+      "persona": {
+        "en": "Speaks hesitantly with frequent pauses, fidgeting with his sleeves as he stands.",
+        "zh": "说话犹豫，经常停顿，站立时摆弄衣袖。"
+      },
+      "whereabouts": {
+        "21:00": "l-02",
+        "21:20": "l-02",
+        "21:40": "l-05"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-05",
+      "name": {
+        "en": "Casimir Ravenworth",
+        "zh": "朱莉"
+      },
+      "role": {
+        "en": "Beekeeper",
+        "zh": "养蜂人"
+      },
+      "persona": {
+        "en": "Speaks in a hushed, earnest tone and leans in attentively when listening.",
+        "zh": "说话低声而认真，倾听时专注地凑近。"
+      },
+      "whereabouts": {
+        "21:00": "l-05",
+        "21:20": "l-05",
+        "21:40": "l-05"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-06",
+      "name": {
+        "en": "Isadora Lennox",
+        "zh": "李娜"
+      },
+      "role": {
+        "en": "Assistant Beekeeper",
+        "zh": "养蜂助手"
+      },
+      "persona": {
+        "en": "Speaks brightly and briskly, punctuating remarks with quick, expressive hand movements.",
+        "zh": "说话明快利落，常用快速而生动的手势强调话语。"
+      },
+      "whereabouts": {
+        "21:00": "l-06",
+        "21:20": "l-02",
+        "21:40": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-07",
+      "name": {
+        "en": "Vivienne Blackwood",
+        "zh": "杨静"
+      },
+      "role": {
+        "en": "Beekeeper",
+        "zh": "养蜂人"
+      },
+      "persona": {
+        "en": "Speaks softly and evenly, moving with quiet, graceful composure.",
+        "zh": "说话轻柔平稳，动作安静而优雅从容。"
+      },
+      "whereabouts": {
+        "21:00": "l-01",
+        "21:20": "l-01",
+        "21:40": "l-01"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-01"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-08",
+      "name": {
+        "en": "Octavia Pemberton",
+        "zh": "刘洋"
+      },
+      "role": {
+        "en": "Housekeeper",
+        "zh": "管家"
+      },
+      "persona": {
+        "en": "Speaks with crisp precision and carries herself with an upright, dignified bearing.",
+        "zh": "说话清晰精确，举止端庄挺拔。"
+      },
+      "whereabouts": {
+        "21:00": "l-04",
+        "21:20": "l-05",
+        "21:40": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-09",
+      "name": {
+        "en": "Guinevere Aldridge",
+        "zh": "郑红"
+      },
+      "role": {
+        "en": "Assistant Beekeeper",
+        "zh": "养蜂助手"
+      },
+      "persona": {
+        "en": "Speaks in a clear, steady voice and walks with an alert, purposeful stride.",
+        "zh": "说话清晰平稳，走路步伐警觉而有目的。"
+      },
+      "whereabouts": {
+        "21:00": "l-04",
+        "21:20": "l-04",
+        "21:40": "l-04"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-03"
+      ],
+      "lies": []
+    },
+    {
+      "id": "s-10",
+      "name": {
+        "en": "Peregrine Ashworth",
+        "zh": "张伟"
+      },
+      "role": {
+        "en": "Farm Manager",
+        "zh": "农场经理"
+      },
+      "persona": {
+        "en": "Speaks in a low, clipped tone and keeps a stiff, formal posture.",
+        "zh": "说话低沉简短，姿态僵直而正式。"
+      },
+      "whereabouts": {
+        "21:00": "l-02",
+        "21:20": "l-02",
+        "21:40": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-11",
+      "name": {
+        "en": "Edmund Lockwood",
+        "zh": "吴丽"
+      },
+      "role": {
+        "en": "Apiary Clerk",
+        "zh": "蜂房文员"
+      },
+      "persona": {
+        "en": "Speaks in a measured, academic manner, adjusting his spectacles thoughtfully.",
+        "zh": "说话条理分明，语气学术化，沉思时扶眼镜。"
+      },
+      "whereabouts": {
+        "21:00": "l-03",
+        "21:20": "l-01",
+        "21:40": "l-03"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-12",
+      "name": {
+        "en": "Nathaniel Oxbridge",
+        "zh": "郭涛"
+      },
+      "role": {
+        "en": "Farmhand",
+        "zh": "农场短工"
+      },
+      "persona": {
+        "en": "Speaks plainly and bluntly, shifting his weight from foot to foot.",
+        "zh": "说话直率朴实，站立时双脚来回换重心。"
+      },
+      "whereabouts": {
+        "21:00": "l-01",
+        "21:20": "l-05",
+        "21:40": "l-05"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-13",
+      "name": {
+        "en": "Cornelius Harrowgate",
+        "zh": "王远"
+      },
+      "role": {
+        "en": "Senior Beekeeper",
+        "zh": "高级养蜂人"
+      },
+      "persona": {
+        "en": "Speaks in a slow, deliberate drawl and moves with careful, unhurried gestures.",
+        "zh": "说话语速缓慢而郑重，动作沉稳而不慌不忙。"
+      },
+      "whereabouts": {
+        "21:00": "l-06",
+        "21:20": "l-04",
+        "21:40": "l-04"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-14",
+      "name": {
+        "en": "Leopold Brookhaven",
+        "zh": "林峰"
+      },
+      "role": {
+        "en": "Assistant Beekeeper",
+        "zh": "养蜂助手"
+      },
+      "persona": {
+        "en": "Speaks jovially and informally, clapping his hands together for emphasis.",
+        "zh": "说话诙谐随意，常拍手以示强调。"
+      },
+      "whereabouts": {
+        "21:00": "l-01",
+        "21:20": "l-01",
+        "21:40": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-15",
+      "name": {
+        "en": "Cordelia Ashford",
+        "zh": "徐军"
+      },
+      "role": {
+        "en": "Beekeeper",
+        "zh": "养蜂人"
+      },
+      "persona": {
+        "en": "Speaks firmly and directly, standing squarely with her arms folded.",
+        "zh": "说话坚定直接，站姿方正，双臂交叉。"
+      },
+      "whereabouts": {
+        "21:00": "l-04",
+        "21:20": "l-04",
+        "21:40": "l-04"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-16",
+      "name": {
+        "en": "Evangeline Winterbourne",
+        "zh": "高翔"
+      },
+      "role": {
+        "en": "Farm Owner's Secretary",
+        "zh": "农场主秘书"
+      },
+      "persona": {
+        "en": "Speaks elegantly and unhurriedly, with smooth, confident gestures.",
+        "zh": "说话优雅从容，手势流畅而自信。"
+      },
+      "whereabouts": {
+        "21:00": "l-05",
+        "21:20": "l-05",
+        "21:40": "l-05"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-17",
+      "name": {
+        "en": "Mireille Castellan",
+        "zh": "何雪"
+      },
+      "role": {
+        "en": "Cook Assistant",
+        "zh": "厨师助理"
+      },
+      "persona": {
+        "en": "Speaks with a gentle, lilting accent and sways slightly as she moves.",
+        "zh": "说话带轻柔的抑扬顿挫，走路时身子微微摇摆。"
+      },
+      "whereabouts": {
+        "21:00": "l-01",
+        "21:20": "l-01",
+        "21:40": "l-01"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-18",
+      "name": {
+        "en": "Seraphina Underhill",
+        "zh": "周强"
+      },
+      "role": {
+        "en": "Assistant Beekeeper",
+        "zh": "养蜂助手"
+      },
+      "persona": {
+        "en": "Speaks in an animated, musical voice and darts about with lively energy.",
+        "zh": "说话活泼而富于韵律，动作敏捷充满活力。"
+      },
+      "whereabouts": {
+        "21:00": "l-05",
+        "21:20": "l-05",
+        "21:40": "l-05"
+      },
+      "means": [
+        "m-01"
+      ],
+      "motives": [
+        "mo-03"
+      ],
+      "lies": [
+        "a-18-says"
+      ]
+    },
+    {
+      "id": "s-19",
+      "name": {
+        "en": "Bartholomew Kingsley",
+        "zh": "孙艳"
+      },
+      "role": {
+        "en": "Farmhand",
+        "zh": "农场短工"
+      },
+      "persona": {
+        "en": "Speaks in a hearty, booming voice and laughs easily with broad movements.",
+        "zh": "说话洪亮爽朗，爱笑，动作幅度大。"
+      },
+      "whereabouts": {
+        "21:00": "l-06",
+        "21:20": "l-06",
+        "21:40": "l-06"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    },
+    {
+      "id": "s-20",
+      "name": {
+        "en": "Theophilus Marchmont",
+        "zh": "罗平"
+      },
+      "role": {
+        "en": "Beekeeper",
+        "zh": "养蜂人"
+      },
+      "persona": {
+        "en": "Speaks slowly and wryly, raising an eyebrow at intervals.",
+        "zh": "说话慢条斯理，带点讽刺意味，不时挑眉。"
+      },
+      "whereabouts": {
+        "21:00": "l-02",
+        "21:20": "l-02",
+        "21:40": "l-02"
+      },
+      "means": [],
+      "motives": [],
+      "lies": []
+    }
+  ],
+  "assertions": [
+    {
+      "id": "a-01-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-01",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-01-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-01",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-02-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-02",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-02-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-02",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-03-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-03",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-03-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-03",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-04-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-04",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-04-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-04",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-05-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-05",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-05-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-05",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-06-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-06",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-06-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-06",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-07-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-07",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-07-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-07",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-08-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-08",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-08-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-08",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-09-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-09",
+        "slot": "21:20",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-09-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-09",
+        "slot": "21:20",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-10-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-10",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-10-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-10",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-11-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-11",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-11-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-11",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-12-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-12",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-12-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-12",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-13-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-13",
+        "slot": "21:20",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-13-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-13",
+        "slot": "21:20",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-14-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-14",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-14-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-14",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-15-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-15",
+        "slot": "21:20",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-15-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-15",
+        "slot": "21:20",
+        "location": "l-04"
+      }
+    },
+    {
+      "id": "a-16-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-16",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-16-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-16",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-17-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-17",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-17-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-17",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-18-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-18",
+        "slot": "21:20",
+        "location": "l-01"
+      }
+    },
+    {
+      "id": "a-18-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-18",
+        "slot": "21:20",
+        "location": "l-05"
+      }
+    },
+    {
+      "id": "a-19-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-19",
+        "slot": "21:20",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-19-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-19",
+        "slot": "21:20",
+        "location": "l-06"
+      }
+    },
+    {
+      "id": "a-20-says",
+      "prop": {
+        "kind": "at",
+        "subject": "s-20",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-20-was",
+      "prop": {
+        "kind": "at",
+        "subject": "s-20",
+        "slot": "21:20",
+        "location": "l-02"
+      }
+    },
+    {
+      "id": "a-01-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-01",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-02-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-02",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-03-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-03",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-04-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-04",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-05-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-05",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-06-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-06",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-07-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-07",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-08-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-08",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-09-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-09",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-10-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-10",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-11-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-11",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-12-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-12",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-13-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-13",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-14-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-14",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-15-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-15",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-16-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-16",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-17-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-17",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-18-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-18",
+        "means": "m-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-19-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-19",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-20-means",
+      "prop": {
+        "kind": "means",
+        "subject": "s-20",
+        "means": "m-01",
+        "value": false
+      }
+    },
+    {
+      "id": "a-03-mo-02",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-03",
+        "motive": "mo-02",
+        "value": true
+      }
+    },
+    {
+      "id": "a-07-mo-01",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-07",
+        "motive": "mo-01",
+        "value": true
+      }
+    },
+    {
+      "id": "a-09-mo-03",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-09",
+        "motive": "mo-03",
+        "value": true
+      }
+    },
+    {
+      "id": "a-18-mo-03",
+      "prop": {
+        "kind": "motive",
+        "subject": "s-18",
+        "motive": "mo-03",
+        "value": true
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "e-register",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-01-means",
+        "a-02-means",
+        "a-03-means",
+        "a-04-means",
+        "a-05-means",
+        "a-06-means",
+        "a-07-means",
+        "a-08-means",
+        "a-09-means",
+        "a-10-means",
+        "a-11-means",
+        "a-12-means",
+        "a-13-means",
+        "a-14-means",
+        "a-15-means",
+        "a-16-means",
+        "a-17-means",
+        "a-18-means",
+        "a-19-means",
+        "a-20-means"
+      ],
+      "text": {
+        "en": "Register for \"A movable hive frame carrying live bees\": held by Reginald Holloway, Vivienne Blackwood, Guinevere Aldridge and Seraphina Underhill. Nobody else holds one.",
+        "zh": "“一框装着活蜜蜂的可移动蜂箱框”登记：持有者为陈杰、杨静、郑红、周强。其他人都没有。"
+      }
+    },
+    {
+      "id": "e-papers-01",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-07-mo-01"
+      ],
+      "text": {
+        "en": "The victim's papers: \"They stood to lose their place working at the farmhouse.\" This is true of Vivienne Blackwood.",
+        "zh": "死者的文件：“他们可能失去在农舍工作的职位。”符合这一条的有杨静。"
+      }
+    },
+    {
+      "id": "e-papers-02",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-03-mo-02"
+      ],
+      "text": {
+        "en": "The victim's papers: \"They stood to gain control of the beekeeping business.\" This is true of Reginald Holloway.",
+        "zh": "死者的文件：“他们可能获得养蜂生意的控制权。”符合这一条的有陈杰。"
+      }
+    },
+    {
+      "id": "e-papers-03",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-09-mo-03",
+        "a-18-mo-03"
+      ],
+      "text": {
+        "en": "The victim's papers: \"They stood to gain a larger share of the honey harvest profits.\" This is true of Guinevere Aldridge and Seraphina Underhill.",
+        "zh": "死者的文件：“他们可能获得更大份额的蜂蜜收成利润。”符合这一条的有郑红、周强。"
+      }
+    },
+    {
+      "id": "e-keeper",
+      "kind": "record",
+      "authoritative": false,
+      "proves": [],
+      "text": {
+        "en": "The record of who was in the front parlour is kept by Josephine Kettlewell. Hear their account first.",
+        "zh": "前客厅的出入记录由马芳保管。先听听这个人的说法。"
+      }
+    },
+    {
+      "id": "e-room-01",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-02-was",
+        "a-07-was",
+        "a-11-was",
+        "a-14-was",
+        "a-17-was"
+      ],
+      "text": {
+        "en": "Kitchen, 21:20: Henrietta Featherstone, Vivienne Blackwood, Edmund Lockwood, Leopold Brookhaven and Mireille Castellan were here.",
+        "zh": "厨房，21:20：胡勇、杨静、吴丽、林峰、何雪在这里。"
+      }
+    },
+    {
+      "id": "e-room-02",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-03-was",
+        "a-04-was",
+        "a-06-was",
+        "a-10-was",
+        "a-20-was"
+      ],
+      "text": {
+        "en": "Apiary Office, 21:20: Reginald Holloway, Ambrose Thornbury, Isadora Lennox, Peregrine Ashworth and Theophilus Marchmont were here.",
+        "zh": "蜂房办公室，21:20：陈杰、黄敏、李娜、张伟、罗平在这里。"
+      }
+    },
+    {
+      "id": "e-room-03",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [],
+      "text": {
+        "en": "Honey Store Room, 21:20: nobody was recorded here.",
+        "zh": "蜂蜜储藏间，21:20：没有人在这里的记录。"
+      }
+    },
+    {
+      "id": "e-room-04",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-09-was",
+        "a-13-was",
+        "a-15-was"
+      ],
+      "text": {
+        "en": "Beekeepers Bedroom, 21:20: Guinevere Aldridge, Cornelius Harrowgate and Cordelia Ashford were here.",
+        "zh": "蜂农卧室，21:20：郑红、王远、徐军在这里。"
+      }
+    },
+    {
+      "id": "e-room-05",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-01-was",
+        "a-05-was",
+        "a-08-was",
+        "a-12-was",
+        "a-16-was",
+        "a-18-was"
+      ],
+      "text": {
+        "en": "Front Parlour, 21:20: Josephine Kettlewell, Casimir Ravenworth, Octavia Pemberton, Nathaniel Oxbridge, Evangeline Winterbourne and Seraphina Underhill were here.",
+        "zh": "前客厅，21:20：马芳、朱莉、刘洋、郭涛、高翔、周强在这里。"
+      }
+    },
+    {
+      "id": "e-room-06",
+      "kind": "record",
+      "authoritative": true,
+      "proves": [
+        "a-19-was"
+      ],
+      "text": {
+        "en": "Cellar, 21:20: Bartholomew Kingsley was here.",
+        "zh": "地窖，21:20：孙艳在这里。"
+      }
+    }
+  ],
+  "briefing": {
+    "evidence": [
+      "e-register",
+      "e-papers-01",
+      "e-papers-02",
+      "e-papers-03",
+      "e-keeper"
+    ]
+  },
+  "actions": {
+    "topics": [
+      {
+        "id": "t-01",
+        "suspect": "s-01",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-01-says"
+        ]
+      },
+      {
+        "id": "t-02",
+        "suspect": "s-02",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-02-says"
+        ]
+      },
+      {
+        "id": "t-03",
+        "suspect": "s-03",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-03-says"
+        ]
+      },
+      {
+        "id": "t-04",
+        "suspect": "s-04",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-04-says"
+        ]
+      },
+      {
+        "id": "t-05",
+        "suspect": "s-05",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-05-says"
+        ]
+      },
+      {
+        "id": "t-06",
+        "suspect": "s-06",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-06-says"
+        ]
+      },
+      {
+        "id": "t-07",
+        "suspect": "s-07",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-07-says"
+        ]
+      },
+      {
+        "id": "t-08",
+        "suspect": "s-08",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-08-says"
+        ]
+      },
+      {
+        "id": "t-09",
+        "suspect": "s-09",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-09-says"
+        ]
+      },
+      {
+        "id": "t-10",
+        "suspect": "s-10",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-10-says"
+        ]
+      },
+      {
+        "id": "t-11",
+        "suspect": "s-11",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-11-says"
+        ]
+      },
+      {
+        "id": "t-12",
+        "suspect": "s-12",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-12-says"
+        ]
+      },
+      {
+        "id": "t-13",
+        "suspect": "s-13",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-13-says"
+        ]
+      },
+      {
+        "id": "t-14",
+        "suspect": "s-14",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-14-says"
+        ]
+      },
+      {
+        "id": "t-15",
+        "suspect": "s-15",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-15-says"
+        ]
+      },
+      {
+        "id": "t-16",
+        "suspect": "s-16",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-16-says"
+        ]
+      },
+      {
+        "id": "t-17",
+        "suspect": "s-17",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-17-says"
+        ]
+      },
+      {
+        "id": "t-18",
+        "suspect": "s-18",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-18-says"
+        ]
+      },
+      {
+        "id": "t-19",
+        "suspect": "s-19",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-19-says"
+        ]
+      },
+      {
+        "id": "t-20",
+        "suspect": "s-20",
+        "label": {
+          "en": "Where were you at 21:20?",
+          "zh": "21:20 你在哪里？"
+        },
+        "yields": [
+          "a-20-says"
+        ]
+      }
+    ],
+    "inspections": [
+      {
+        "id": "i-01",
+        "label": {
+          "en": "Check who was in the kitchen at 21:20",
+          "zh": "查看 21:20 谁在厨房"
+        },
+        "yields": [
+          "e-room-01"
+        ]
+      },
+      {
+        "id": "i-02",
+        "label": {
+          "en": "Check who was in the apiary office at 21:20",
+          "zh": "查看 21:20 谁在蜂房办公室"
+        },
+        "yields": [
+          "e-room-02"
+        ]
+      },
+      {
+        "id": "i-03",
+        "label": {
+          "en": "Check who was in the honey store room at 21:20",
+          "zh": "查看 21:20 谁在蜂蜜储藏间"
+        },
+        "yields": [
+          "e-room-03"
+        ]
+      },
+      {
+        "id": "i-04",
+        "label": {
+          "en": "Check who was in the beekeepers bedroom at 21:20",
+          "zh": "查看 21:20 谁在蜂农卧室"
+        },
+        "yields": [
+          "e-room-04"
+        ]
+      },
+      {
+        "id": "i-05",
+        "label": {
+          "en": "Check who was in the front parlour at 21:20",
+          "zh": "查看 21:20 谁在前客厅"
+        },
+        "yields": [
+          "e-room-05"
+        ],
+        "requires": [
+          "a-01-says"
+        ]
+      },
+      {
+        "id": "i-06",
+        "label": {
+          "en": "Check who was in the cellar at 21:20",
+          "zh": "查看 21:20 谁在地窖"
+        },
+        "yields": [
+          "e-room-06"
+        ]
+      }
+    ]
+  },
+  "culprit": {
+    "suspect": "s-18",
+    "motive": "mo-03"
+  },
+  "sessionCap": 26
+}
