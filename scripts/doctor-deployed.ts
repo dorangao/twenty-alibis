@@ -19,7 +19,7 @@ import { dollarsToNano } from "../src/writer/run-limits";
 import { connectRedis } from "../src/spend/redis-client";
 import { EnvelopeCorruptError, EnvelopeNotInitializedError, RedisSpendStore } from "../src/spend/redis-store";
 import { readDeployedConfig } from "../src/web/deployed";
-import { readiness, type LiveError, type StoreState } from "../src/web/readiness";
+import { closingLines, readiness, type LiveError, type StoreState } from "../src/web/readiness";
 import { both, say } from "./say";
 
 function option(name: string): string | undefined {
@@ -106,11 +106,5 @@ const result = readiness({ env, expect, store, live });
 const mark = { ok: "  ok     ", note: "  note   ", bad: "  WRONG  " } as const;
 for (const line of result.lines) console.log(`${mark[line.level]}${both(line.en, line.zh)}`);
 console.log();
-const zh = (model: "on" | "off") => (model === "on" ? "打开" : "关闭");
-const predicted = both(`From these settings, a new game would start with the model ${result.newGame}.`, `按这些设置，新开的游戏会${zh(result.newGame)}模型。`);
-const said = result.liveModel ? both(`The live site says the model is ${result.liveModel}.`, `线上站点说模型${zh(result.liveModel)}。`) : both("The live site was not asked.", "没有询问线上站点。");
-if (result.problems === 0) say("Nothing wrong.", "没有问题。");
-else say(`${result.problems} thing(s) to fix.`, `还有 ${result.problems} 项需要处理。`);
-console.log(predicted);
-console.log(said);
+for (const line of closingLines(result)) console.log(line);
 process.exit(result.problems === 0 ? 0 : 1);

@@ -41,8 +41,8 @@ export interface Readiness {
   lines: Line[];
   /** What these settings predict a new game gets. A pulled file may lack a sensitive key the host has. */
   newGame: "on" | "off";
-  /** What the live site said, when asked and read. */
-  liveModel: "on" | "off" | null;
+  /** What the live site said: not asked, asked but not read, or its answer. */
+  live: "not-asked" | "unavailable" | "on" | "off";
   problems: number;
 }
 
@@ -71,11 +71,12 @@ export function readiness(input: ReadinessInput): Readiness {
 
   if (config) {
     ok(`settings: read as the server reads them`, `设置：按服务器的方式读取成功`);
-    if (input.expect.origin === undefined) note(`origin: ${config.origin}`, `站点：${config.origin}`);
-    else if (config.origin === input.expect.origin) ok(`origin: ${config.origin}`, `站点：${config.origin}`);
+    // Settings values and the operator's labels are not echoed: only whether they match.
+    if (input.expect.origin === undefined) note("origin: not compared (give --origin)", "站点：未比较（可用 --origin 指定）");
+    else if (config.origin === input.expect.origin) ok("origin: PUBLIC_ORIGIN matches --origin", "站点：PUBLIC_ORIGIN 与 --origin 一致");
     else bad("origin: PUBLIC_ORIGIN does not match --origin", "站点：PUBLIC_ORIGIN 与 --origin 不一致");
-    if (config.envelope === input.expect.envelope) ok(`envelope: "${config.envelope}"`, `额度名："${config.envelope}"`);
-    else bad(`envelope: SPEND_ENVELOPE is not "${input.expect.envelope}"`, `额度名：SPEND_ENVELOPE 不是 "${input.expect.envelope}"`);
+    if (config.envelope === input.expect.envelope) ok("envelope: SPEND_ENVELOPE matches the expected name", "额度名：SPEND_ENVELOPE 与预期一致");
+    else bad("envelope: SPEND_ENVELOPE does not match the expected name", "额度名：SPEND_ENVELOPE 与预期不一致");
     note(`configured limit (SPEND_LIMIT_USD): ${usd(config.limitNano)}`, `配置的上限（SPEND_LIMIT_USD）：${usd(config.limitNano)}`);
     const { sessionsPerVisitor, requestsPerVisitor, sessionsPerHour } = config.limits;
     note(`allowance: ${sessionsPerVisitor} games and ${requestsPerVisitor} model requests per visitor a day, ${sessionsPerHour} new games an hour`, `配额：每位访客每天 ${sessionsPerVisitor} 局、${requestsPerVisitor} 次模型请求，全站每小时 ${sessionsPerHour} 局新游戏`);
@@ -142,6 +143,23 @@ export function readiness(input: ReadinessInput): Readiness {
     else bad(`live site (observed, may be up to 5 s old): says the model is ${live.model}, but these settings predict ${newGame}`, `线上站点：模型${live.model === "on" ? "打开" : "关闭"}，与预期不符`);
   }
 
-  const liveModel = live && "model" in live ? live.model : null;
-  return { lines, newGame, liveModel, problems: lines.filter((line) => line.level === "bad").length };
+  const liveState = !live ? "not-asked" : "model" in live ? live.model : "unavailable";
+  return { lines, newGame, live: liveState, problems: lines.filter((line) => line.level === "bad").length };
+}
+
+/** The closing lines: the count of problems, then what the settings predict and what the site said, each on its own. */
+export function closingLines(result: Readiness): string[] {
+  const zh = (model: "on" | "off") => (model === "on" ? "打开" : "关闭");
+  const both = (en: string, zhText: string) => `${en} · ${zhText}`;
+  const said = {
+    "not-asked": both("The live site was not asked.", "没有询问线上站点。"),
+    unavailable: both("The live site was asked but could not be read.", "询问了线上站点，但无法读取。"),
+    on: both("The live site says the model is on.", "线上站点说模型打开。"),
+    off: both("The live site says the model is off.", "线上站点说模型关闭。"),
+  }[result.live];
+  return [
+    result.problems === 0 ? both("Nothing wrong.", "没有问题。") : both(`${result.problems} thing(s) to fix.`, `还有 ${result.problems} 项需要处理。`),
+    both(`From these settings, a new game would start with the model ${result.newGame}.`, `按这些设置，新开的游戏会${zh(result.newGame)}模型。`),
+    said,
+  ];
 }
