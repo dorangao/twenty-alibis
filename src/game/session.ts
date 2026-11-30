@@ -128,8 +128,17 @@ export function heldBy(session: Session): Set<string> {
 
 export const actionsLeft = (c: Case, session: Session): number => Math.max(0, c.sessionCap - session.actions);
 
-/** Misses so far: questions in the player's own words that brought no statement. */
-export const missesOf = (session: Session): number => session.turns.filter((r) => r.miss !== undefined).length;
+/**
+ * Misses so far: questions in the player's own words that brought no statement. A turn kept
+ * before misses were numbered has no number, but it is still known by its shape (no topic was
+ * given, nothing was noted), so a session from before counts its old misses too. They were
+ * charged then and stay charged.
+ */
+export const missesOf = (session: Session): number =>
+  session.turns.filter((r) => r.miss !== undefined || (r.turn.topicGiven !== true && r.turn.statements.length === 0)).length;
+
+/** How many more misses in this session would use no action. */
+export const freeMissesLeft = (session: Session): number => Math.max(0, FREE_MISSES - missesOf(session));
 
 function check(c: Case, session: Session): void {
   if (session.caseId !== c.id) throw new Error(`session ${session.id} belongs to case ${session.caseId}, not ${c.id}`);

@@ -3,7 +3,7 @@ import { api, GameError, type CasesReply, type View, type ViewReply } from "./ap
 import { GOSSIP_LOOK_MS, GOSSIP_LOOKS, roundSummary, unconfirmedSends } from "./gossip-text";
 import { supersedes, type Stamp } from "./latest";
 import { listReplays, loadReplay, PREVIEW, REPLAYS, stepBy, type Listed, type Replay, type ReplayMove } from "./replay";
-import { dollars, missLine, pick, S, victimLine, type Lang, type Text } from "./strings";
+import { dollars, freeMissesLine, missLine, pick, S, victimLine, type Lang, type Text } from "./strings";
 
 type Shown = NonNullable<NonNullable<ViewReply["ask"]>["shown"]>;
 
@@ -688,6 +688,7 @@ function Game({ view, lang, busy, shown, onTopic, onOwn, onInspect, onAccuse, on
               ) : (
                 <p className="hint">{t(S.ownWordsOff)}</p>
               )}
+              {!watching && view.freeMisses !== undefined && <p className="hint free-misses">{freeMissesLine(lang, view.freeMisses)}</p>}
               <div className="chat" aria-live="polite">
                 {lines.length === 0 && <p className="hint">{t(S.nothingAsked)}</p>}
                 {lines.map((line) => (

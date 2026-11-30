@@ -4,7 +4,7 @@ import type { LineSource } from "../agents/suspect-turn";
 import type { Case, Text } from "../case/schema";
 import { gossipEvery } from "../game/gossip";
 import { NOTE_MARK, PROOF_RULES } from "../game/rules";
-import { actionsLeft, FREE_MISSES, gossipDue, inspectionMenu, notebook, reveal, topicMenu, type Missing } from "../game/session";
+import { actionsLeft, FREE_MISSES, freeMissesLeft, gossipDue, inspectionMenu, notebook, reveal, topicMenu, type Missing } from "../game/session";
 import type { SessionRecord } from "./sessions";
 
 /**
@@ -56,6 +56,8 @@ export interface View {
   rooms: Text[];
   slots: string[];
   actions: { used: number; cap: number; left: number };
+  /** With the model on: how many more questions in the player's own words may bring no statement without using an action, now. */
+  freeMisses?: number;
   /** Whether a question in the player's own words can be asked: only when the model is on for this session. */
   model: "on" | "off";
   evidence: { handle: string; text: Text; note: boolean }[];
@@ -142,10 +144,11 @@ export interface Line {
    */
   scope?: QuestionScope;
   /**
-   * Set on a question in the player's own words that brought no statement. `free`: it used no
-   * action. `left`: how many more such questions are free after this one.
+   * Set on a question in the player's own words that brought no statement: which miss of the
+   * session it was (`n`, from 1), and whether it used no action. It says what happened then;
+   * the balance now is `actions.freeMisses`.
    */
-  miss?: { free: boolean; left: number };
+  miss?: { n: number; free: boolean };
 }
 
 const UNKNOWN: Text = { en: "?", zh: "？" };
@@ -245,6 +248,7 @@ export function viewOf(c: Case, record: SessionRecord, model: "on" | "off", inte
     rooms: c.locations.map((l) => ({ ...l.name })),
     slots: [...c.slots],
     actions: { used: s.actions, cap: c.sessionCap, left: actionsLeft(c, s) },
+    ...(model === "on" ? { freeMisses: freeMissesLeft(s) } : {}),
     model,
     evidence: book.evidence.map((e) => ({ handle: h.evidence.handle(e.id), text: { ...e.text }, note: !e.authoritative })),
     statements: book.statements.map((st, i) => ({
@@ -297,7 +301,7 @@ export function viewOf(c: Case, record: SessionRecord, model: "on" | "off", inte
   view.transcript = view.transcript.map((line, i) => {
     const r = s.turns[i]!;
     const scope = scopeOf(visible, r.question, r.turn);
-    const miss = r.miss !== undefined ? { free: r.miss <= FREE_MISSES, left: Math.max(0, FREE_MISSES - r.miss) } : undefined;
+    const miss = r.miss !== undefined ? { n: r.miss, free: r.miss <= FREE_MISSES } : undefined;
     return { ...line, ...(scope ? { scope } : {}), ...(miss ? { miss } : {}) };
   });
   if (s.verdict) {

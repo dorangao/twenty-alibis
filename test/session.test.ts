@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { archiveFailTwin, archivePass } from "../src/case/fixtures/archive";
 import type { Case } from "../src/case/schema";
 import { solve } from "../src/case/solver";
-import { accuse, actionsLeft, ask, FREE_MISSES, heldBy, inspect, inspectionMenu, notebook, reveal, SessionError, startSession, topicMenu, type Session } from "../src/game/session";
+import { accuse, actionsLeft, ask, FREE_MISSES, freeMissesLeft, heldBy, inspect, inspectionMenu, notebook, reveal, SessionError, startSession, topicMenu, type Session } from "../src/game/session";
 import { createMetered } from "../src/metered";
 import { FakeProvider } from "../src/provider/fake";
 import type { ProviderRequest, ProviderResponse } from "../src/provider/types";
@@ -368,6 +368,20 @@ describe("questions that bring no statement", () => {
     expect(again.replayed).toBe(true);
     expect(again.session).toBe(first.session);
     expect(provider.dispatched).toBe(1);
+  });
+
+  it("counts the misses of a session kept before they were numbered, and leaves what they cost alone", async () => {
+    const { metered } = setup();
+    let s = startSession(c, "s1");
+    for (const question of ["What did you see?", "Anything odd?", "Who do you trust?"]) s = (await ask(metered, c, s, { suspect: "s-clara", question })).session;
+    s = (await ask(metered, c, s, { suspect: "s-ada", topic: "t-ada-2100" })).session;
+    // As the earlier version kept it: no numbers, and each miss charged.
+    const old: Session = JSON.parse(JSON.stringify({ ...s, actions: 4, turns: s.turns.map(({ miss: _, ...r }) => r) }));
+    expect(freeMissesLeft(old)).toBe(0);
+    const next = await ask(metered, c, old, { suspect: "s-clara", question: "Where do you live?" });
+    expect(next.session.turns.at(-1)!.miss).toBe(4);
+    expect(next.session.actions).toBe(5);
+    expect(next.session.turns.slice(0, 4)).toEqual(old.turns);
   });
 
   it("needs an action left to be asked, free or not", async () => {

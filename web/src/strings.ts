@@ -164,11 +164,16 @@ export function victimLine(lang: Lang, v: { name: Text; died: { slot: string; ro
   return `${v.name.zh}于 ${v.died.slot} 死在${v.died.room.zh}，${v.found.slot} ${elsewhere ? `在${v.found.room.zh}` : ""}被发现。`;
 }
 
-/** Under a question in the player's own words that brought no statement: whether it used an action, and how many free ones are left. */
-export function missLine(lang: Lang, miss: { free: boolean; left: number }): string {
+/** Under a question in the player's own words that brought no statement: whether it used an action then. */
+export function missLine(lang: Lang, miss: { n: number; free: boolean }): string {
   if (!miss.free) return lang === "en" ? "This question used an action: only the first three questions with no statement are free." : "这次提问消耗了一次行动：没有得到陈述的提问只有前三次免费。";
-  if (miss.left > 0) return lang === "en" ? `This question used no action. ${miss.left} more with no statement can be free.` : `这次提问没有消耗行动。没有得到陈述的提问还能免费 ${miss.left} 次。`;
-  return lang === "en" ? "This question used no action. That was the last free one: from now on a question with no statement uses an action." : "这次提问没有消耗行动。免费次数已用完：之后没有得到陈述的提问会消耗行动。";
+  return lang === "en" ? `This question used no action (free question ${miss.n} of 3 with no statement).` : `这次提问没有消耗行动（没有得到陈述的第 ${miss.n} 次免费提问，共 3 次）。`;
+}
+
+/** Under the question box: how many questions with no statement are still free, now. */
+export function freeMissesLine(lang: Lang, left: number): string {
+  if (left > 0) return lang === "en" ? `A question that brings no statement uses no action: ${left} of 3 still free.` : `没有得到陈述的提问不消耗行动：还剩 ${left} 次（共 3 次）。`;
+  return lang === "en" ? "The three free questions with no statement are used: from now on one uses an action." : "三次没有得到陈述的免费提问已用完：之后每次会消耗一次行动。";
 }
 
 /** Nanodollars as dollars: small amounts keep four decimals. */

@@ -756,17 +756,35 @@ describe("the game over HTTP, with a model", () => {
     }
     expect(used).toEqual([0, 0, 0, 1]);
     expect(view.transcript.map((line) => line.miss)).toEqual([
-      { free: true, left: 2 },
-      { free: true, left: 1 },
-      { free: true, left: 0 },
-      { free: false, left: 0 },
+      { n: 1, free: true },
+      { n: 2, free: true },
+      { n: 3, free: true },
+      { n: 4, free: false },
     ]);
+    expect(view.freeMisses).toBe(0);
     // A line with a statement in it is no miss.
     const { metered: answering } = live();
     const other = server({ metered: answering, modelOff: false });
     const answered = await other.act(await other.start(lighthouse.id), "ask", { person: "P1", question: "What's your favourite song?" });
     expect(answered.body.view.transcript[0]).not.toHaveProperty("miss");
     expect(answered.body.view.actions.used).toBe(1);
+    expect(answered.body.view.freeMisses).toBe(3);
+  });
+
+  it("counts the free ones across people: the balance is the session's, shown as it is now", async () => {
+    const nothing = (request: ProviderRequest): ProviderResponse =>
+      request.tools?.length ? { text: null, toolCalls: [{ id: "call_1", name: "recall", arguments: JSON.stringify({ topic: "none" }) }], usage, finishReason: "tool_calls" } : wellBehaved(request);
+    const { metered } = live(nothing);
+    const { act, start } = server({ metered, modelOff: false });
+    let view = await start(lighthouse.id);
+    expect(view.freeMisses).toBe(3);
+    for (const person of ["P1", "P2", "P3"]) view = (await act(view, "ask", { person, question: "Do you like tea?" })).body.view;
+    expect([view.actions.used, view.freeMisses]).toEqual([0, 0]);
+    // Back to the first person: their line says what happened then, and the next miss uses an action.
+    expect(view.transcript.find((line) => line.person === "P1")!.miss).toEqual({ n: 1, free: true });
+    view = (await act(view, "ask", { person: "P1", question: "Any plans for tomorrow?" })).body.view;
+    expect(view.actions.used).toBe(1);
+    expect(view.transcript.at(-1)!.miss).toEqual({ n: 4, free: false });
   });
 
   it("judges the hint by the page only: two cases that look the same get the same hint", async () => {
@@ -1927,7 +1945,7 @@ describe("gossip over HTTP", () => {
     for (const question of ["Anything else?", "And after that?"]) v = (await s.act(v, "ask", { person: "P3", question })).body.view;
     expect(v.actions.used).toBe(3);
     v = (await s.act(v, "ask", { person: "P3", question: "Who else was there?" })).body.view;
-    expect(v.transcript.at(-1)!.miss).toEqual({ free: false, left: 0 });
+    expect(v.transcript.at(-1)!.miss).toEqual({ n: 4, free: false });
     expect(v.actions.used).toBe(4);
     expect(v.gossip!.due).toBe(true);
     const second = await s.act(v, "gossip");
