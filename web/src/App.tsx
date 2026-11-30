@@ -539,6 +539,7 @@ function Game({ view, lang, busy, shown, onTopic, onOwn, onInspect, onAccuse, on
 
   const topics = view.topics.filter((x) => x.person === selected);
   const lines = view.transcript.filter((x) => x.person === selected);
+  const scopeText = (scope: string): Text => (scope === "case" ? S.scopeCase : scope === "off-case" ? S.scopeOff : S.scopeUnclear);
   const sourceText = (source: string): Text => (source === "model" || source === "model-retry" ? S.sourceModel : source === "rendered" ? S.sourceRendered : S.sourceDeflection);
 
   return (
@@ -703,7 +704,7 @@ function Game({ view, lang, busy, shown, onTopic, onOwn, onInspect, onAccuse, on
                         </span>
                       )}
                     </p>
-                    {line.scope && <p className="hint scope">{t(line.scope === "case" ? S.scopeCase : S.scopeOff)}</p>}
+                    {line.scope && <p className="hint scope">{t(scopeText(line.scope))}</p>}
                   </div>
                 ))}
                 {shown && shown.person === selected && (
@@ -714,7 +715,7 @@ function Game({ view, lang, busy, shown, onTopic, onOwn, onInspect, onAccuse, on
                     <p className="tags">
                       <span className="tag">{t(shown.language === "zh" ? S.againZh : S.againEn)}</span>
                     </p>
-                    {shown.scope && <p className="hint scope">{t(shown.scope === "case" ? S.scopeCase : S.scopeOff)}</p>}
+                    {shown.scope && <p className="hint scope">{t(scopeText(shown.scope))}</p>}
                   </div>
                 )}
                 {busy && <p className="hint">{t(S.working)}</p>}

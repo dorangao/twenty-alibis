@@ -91,6 +91,10 @@ export const S = {
     "Your question is about the case, but this person has nothing to say on it. Each person speaks only to what they know: try one of their topics above, or ask someone else.",
     "这个问题和案件有关，但这个人对此没有可说的。每个人只谈自己知道的事：试试上面列出的话题，或者去问别人。",
   ),
+  scopeUnclear: s(
+    "No statement this time. Try one of this person's topics above, or ask where someone was and when, what they had, or who had a reason.",
+    "这次没有得到陈述。可以试试上面列出的话题，或者问某人什么时候在哪里、手上有什么、谁有动机。",
+  ),
   scopeOff: s(
     "That does not look like a question about the case. Ask where someone was and when, what they had, or who had a reason.",
     "这个问题看起来和案件无关。可以问某人什么时候在哪里、手上有什么、谁有动机。",

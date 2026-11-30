@@ -77,6 +77,12 @@ export interface SuspectTurn {
   topic: string | null;
   /** True when the player picked the topic from the menu, false when the model chose it. */
   topicGiven: boolean;
+  /**
+   * True when the model was asked to choose a topic and answered, validly, that none fits.
+   * Absent when it chose one, gave an answer that could not be used, or was not asked. Only
+   * then does the page say that this person has nothing on the question.
+   */
+  noTopic?: true;
   language: Lang;
   /** The statements this turn puts in the notebook, worded by code. */
   statements: NotebookStatement[];
@@ -191,6 +197,7 @@ export async function suspectTurn(args: SuspectTurnArgs): Promise<SuspectTurn> {
   // ---- 1. The topic: given by the player, or chosen by the model through `recall`. ----
   let call: ToolCall | null = null;
   let topic: string | null = null;
+  let noTopic = false;
   const topicGiven = args.topic !== undefined;
 
   if (args.topic !== undefined) {
@@ -210,6 +217,7 @@ export async function suspectTurn(args: SuspectTurnArgs): Promise<SuspectTurn> {
           asked = undefined;
         }
         topic = typeof asked === "string" && asked !== "none" && menu.includes(asked) ? asked : null;
+        if (asked === "none") noTopic = true;
       } else if (response.finishReason === "length") {
         rejections.push({ from: "recall", reason: "truncated", detail: "" });
       } else {
@@ -231,6 +239,7 @@ export async function suspectTurn(args: SuspectTurnArgs): Promise<SuspectTurn> {
     suspect,
     topic,
     topicGiven,
+    ...(noTopic ? { noTopic: true as const } : {}),
     language,
     statements,
     line,

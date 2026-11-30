@@ -743,6 +743,43 @@ describe("the game over HTTP, with a model", () => {
     expect(answered.body.view.transcript[0]).not.toHaveProperty("scope");
   });
 
+  it("judges the hint by the page only: two cases that look the same get the same hint", async () => {
+    const none = (request: ProviderRequest): ProviderResponse =>
+      request.tools?.length ? { text: null, toolCalls: [{ id: "call_1", name: "recall", arguments: JSON.stringify({ topic: "none" }) }], usage, finishReason: "tool_calls" } : wellBehaved(request);
+    // The same case under another id, with only a means name changed. The opening page does not show it.
+    const cobalt: Case = { ...archivePass, id: "archive-cobalt", means: archivePass.means.map((m, i) => (i === 0 ? { ...m, name: { en: "Cobalt", zh: "钴蓝" } } : m)) };
+    const hints: unknown[] = [];
+    const pages: string[] = [];
+    for (const c of [archivePass, cobalt]) {
+      const { metered } = live(none);
+      const { act, start } = server({ metered, modelOff: false, cases: [c] });
+      const view = await start(c.id);
+      const { session: _s, caseId: _c, ...page } = view;
+      pages.push(JSON.stringify(page));
+      const r = await act(view, "ask", { person: "P1", question: "Tell me about cobalt." });
+      hints.push([r.body.view.transcript[0]!.scope, r.body.ask?.shown?.scope]);
+    }
+    expect(pages[0]).toBe(pages[1]);
+    expect(hints[0]).toEqual(hints[1]);
+    expect(hints[0]).toEqual(["off-case", "off-case"]);
+  });
+
+  it("gives the neutral hint when the model's choice of topic could not be used", async () => {
+    const cases: [string, ProviderResponse][] = [
+      ["cut off", { text: "I", toolCalls: [], usage, finishReason: "length" }],
+      ["a topic not on the menu", { text: null, toolCalls: [{ id: "call_1", name: "recall", arguments: JSON.stringify({ topic: "t-made-up" }) }], usage, finishReason: "tool_calls" }],
+      ["no call to recall", { text: "Go away.", toolCalls: [], usage, finishReason: "stop" }],
+    ];
+    for (const [what, recall] of cases) {
+      const { metered } = live((request) => (request.tools?.length ? recall : wellBehaved(request)));
+      const { act, start } = server({ metered, modelOff: false });
+      const view = await start(lighthouse.id);
+      const r = await act(view, "ask", { person: "P1", question: "那晚十点二十你在哪儿？" });
+      expect(r.body.view.transcript[0], what).toMatchObject({ source: "deflection", noted: 0, scope: "unclear" });
+      expect(r.body.ask?.shown?.scope, what).toBe("unclear");
+    }
+  });
+
   it("refuses a question with no words or too many, before anything is sent", async () => {
     const { provider, metered } = live();
     const { act, start } = server({ metered, modelOff: false });

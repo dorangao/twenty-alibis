@@ -1,4 +1,4 @@
-import { questionScope, type QuestionScope } from "../agents/question-scope";
+import { questionScope, type QuestionScope, type VisibleText } from "../agents/question-scope";
 import { renderAssertion, type Lang } from "../agents/render";
 import type { LineSource } from "../agents/suspect-turn";
 import type { Case, Text } from "../case/schema";
@@ -178,20 +178,32 @@ export function withHandles(c: Case, record: SessionRecord): SessionRecord {
 }
 
 /** One turn as the page shows it. */
-export function lineOf(c: Case, record: SessionRecord, n: number, question: string, turn: { suspect: string; line: string; language: Lang; source: LineSource; statements: readonly unknown[]; problem?: string }): Line {
-  const line: Line = { n, person: handlesOf(c, record).person.handle(turn.suspect), question, line: turn.line, language: turn.language, source: turn.source, noted: turn.statements.length };
-  const scope = scopeOf(c, question, turn);
-  return scope ? { ...line, scope } : line;
+export function lineOf(c: Case, record: SessionRecord, n: number, question: string, turn: { suspect: string; line: string; language: Lang; source: LineSource; statements: readonly unknown[] }): Line {
+  return { n, person: handlesOf(c, record).person.handle(turn.suspect), question, line: turn.line, language: turn.language, source: turn.source, noted: turn.statements.length };
 }
 
 /**
- * Whether a reply with no statement in it was about the case. Only for a typed question the
- * person was really asked: not when a request failed or was refused, since then the question
- * may never have reached them.
+ * What the page shows of the case before any accusation: the only text the hint under a
+ * reply may be judged by. Never the verdict or the reveal.
  */
-export function scopeOf(c: Case, question: string, turn: { source: LineSource; statements: readonly unknown[]; problem?: string }): QuestionScope | undefined {
+export function visibleText(view: View): VisibleText {
+  return {
+    names: [view.victim.name, view.victim.died.room, view.victim.found.room, ...view.rooms, ...view.people.flatMap((p) => [p.name, p.role])],
+    prose: [view.title, view.setting, view.victim.cause, ...view.evidence.map((e) => e.text), ...view.statements.map((s) => s.text), ...view.topics.map((t) => t.label), ...view.inspections.map((i) => i.label)],
+  };
+}
+
+/**
+ * The hint under a reply that made no statement, for a typed question the person was really
+ * asked. None when a request failed or was refused: then the question may never have reached
+ * them, and the page already says so. "case" and "off-case" only when the model answered,
+ * validly, that no topic fits; any other reply with no statement, including a saved turn
+ * from before that was recorded, gets the neutral "unclear".
+ */
+export function scopeOf(visible: VisibleText, question: string, turn: { source: LineSource; statements: readonly unknown[]; problem?: string; noTopic?: true }): QuestionScope | undefined {
   if (turn.source !== "deflection" || turn.statements.length > 0 || turn.problem) return undefined;
-  return questionScope(c, question);
+  if (turn.noTopic !== true) return "unclear";
+  return questionScope(visible, question);
 }
 
 /**
@@ -275,6 +287,13 @@ export function viewOf(c: Case, record: SessionRecord, model: "on" | "off", inte
     },
     over: s.verdict !== undefined,
   };
+  // The hints are judged by what the page shows now, before the verdict and the reveal are added.
+  const visible = visibleText(view);
+  view.transcript = view.transcript.map((line, i) => {
+    const r = s.turns[i]!;
+    const scope = scopeOf(visible, r.question, r.turn);
+    return scope ? { ...line, scope } : line;
+  });
   if (s.verdict) {
     const v = s.verdict;
     view.verdict = {
