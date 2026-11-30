@@ -17,6 +17,7 @@
     "redis:up": "docker compose up -d --wait",
     "redis:down": "docker compose down",
     "doctor": "node --env-file-if-exists=.env.local --import tsx scripts/doctor.ts",
+    "doctor:deployed": "node --import tsx scripts/doctor-deployed.ts",
     "spend": "node --env-file-if-exists=.env.local --import tsx scripts/spend.ts",
     "check:restart": "node --import tsx scripts/restart-check.ts",
     "smoke": "node --env-file-if-exists=.env.local --import tsx scripts/smoke.ts",
