@@ -19,9 +19,10 @@ export const RELEASED_LIGHTHOUSE = "cases/released/lighthouse.json";
  * Every file in `cases/released/`, in the order the library lists them. Releasing a case is a
  * person's decision: a test fails while the folder holds anything not named here.
  *
- * Besides the lighthouse, ten generated cases, chosen by a person after reading the 48 that
- * the self-play detective solved. Each is the case as the writer made it, with nothing of
- * the run around it; one Chinese motive was corrected to say what the English says.
+ * Besides the lighthouse, ten generated cases: of the 48 that the self-play detective solved,
+ * these ten were shortlisted and approved for release. Each is the case as the writer made it,
+ * with nothing of the run around it; one Chinese motive was corrected to say what the English
+ * says.
  */
 export const RELEASED_FILES = [
   "lighthouse.json",

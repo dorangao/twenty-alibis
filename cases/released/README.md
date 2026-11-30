@@ -15,7 +15,7 @@ fails while the file and the plot differ. Its answer was public already: the rep
 ships with the page plays it to the end.
 
 The ten `scale-*.json` files were written by Muse Ember in the scale run, solved there by the
-self-play detective, and chosen by a person after reading all 48 solved cases. Each file is the
+self-play detective. Ten of the 48 solved cases were shortlisted and approved for release. Each file is the
 case alone, as the writer made it; one Chinese motive in `scale-034.json` was corrected to say
 what the English says. `src/web/released.ts` names every file here, and a test fails while
 the folder holds anything else. Their answers are in the files: play first.
@@ -26,7 +26,7 @@ the folder holds anything else. Their answers are in the files: play first.
 自己拼装而成。`npm run release:lighthouse` 会写出它；文件与情节不一致时，有一项测试会失败。
 它的答案本来就是公开的：页面自带的回放会把它一直放到结局。
 
-十个 `scale-*.json` 文件由 Muse Ember 在规模运行中写成，在那里被自我对局的侦探破解，再由一个人
-读完全部 48 个已破解案件后选出。每个文件只有案件本身，和写作时一样；`scale-034.json` 里有一条
+十个 `scale-*.json` 文件由 Muse Ember 在规模运行中写成，在那里被自我对局的侦探破解。48 个已破解
+案件中有十个列入候选，并获准发布。每个文件只有案件本身，和写作时一样；`scale-034.json` 里有一条
 中文动机改成了与英文一致。`src/web/released.ts` 列出这里的每个文件，目录里多出别的文件时测试会
 失败。答案就在文件里：先玩再看。
