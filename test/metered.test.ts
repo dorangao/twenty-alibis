@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { createMetered, MAX_PAYLOAD_BYTES, type MeteredRequest, type TraceEvent } from "../src/metered";
+import { createMetered, failureOf, MAX_PAYLOAD_BYTES, type MeteredRequest, type TraceEvent } from "../src/metered";
+import { EmberHttpError } from "../src/provider/ember";
 import { FakeProvider, scripted, textResponse } from "../src/provider/fake";
 import { NotDispatchedError, type ProviderResponse } from "../src/provider/types";
 import { costNano, usdToNano, worstCaseNano } from "../src/spend/pricing";
@@ -116,7 +117,42 @@ describe("metered()", () => {
     const result = await metered(request());
     expect(result).toMatchObject({ ok: false, sent: true, reason: "outcome-unknown" });
     expect(await store.totals("test")).toMatchObject({ settledNano: 0, heldNano: 0, retainedNano: hold, committedNano: hold });
-    expect(trace[0]).toMatchObject({ outcome: "retained", costNano: hold });
+    expect(trace[0]).toMatchObject({ outcome: "retained", costNano: hold, failure: { kind: "no-usage" } });
+    expect(trace[0]!.failure!.afterMs).toBeGreaterThanOrEqual(0);
+  });
+
+  it("records what kind of failure kept a hold, and no text from it", async () => {
+    const kinds: [unknown, object][] = [
+      [new EmberHttpError(429, "rate limited: please slow down, key sk-should-never-appear"), { kind: "http", status: 429 }],
+      [new EmberHttpError(500, "<html>oops</html>"), { kind: "http", status: 500 }],
+      [Object.assign(new Error("This operation was aborted"), { name: "AbortError" }), { kind: "timeout" }],
+      [Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET", message: "read ECONNRESET" } }), { kind: "network", code: "ECONNRESET" }],
+      [new TypeError("fetch failed"), { kind: "network" }],
+      [Object.assign(new Error("socket"), { code: "UND_ERR_SOCKET" }), { kind: "network", code: "UND_ERR_SOCKET" }],
+      [Object.assign(new Error("odd"), { code: "not a code, free text" }), { kind: "other" }],
+      [new Error("socket hang up"), { kind: "other" }],
+      ["a string", { kind: "other" }],
+    ];
+    for (const [error, expected] of kinds) {
+      expect(failureOf(error), String(error)).toEqual(expected);
+      const provider = new FakeProvider(() => {
+        throw error;
+      });
+      const { metered, trace } = setup(provider, usdToNano(1));
+      expect(await metered(request())).toMatchObject({ ok: false, sent: true, reason: "outcome-unknown" });
+      expect(trace[0], String(error)).toMatchObject({ outcome: "retained", costNano: hold, failure: expected });
+      // Nothing of the message or the reply reaches the trace.
+      expect(JSON.stringify(trace[0])).not.toMatch(/sk-should|rate limited|oops|aborted|hang up|free text/);
+    }
+    // A reply whose usage cannot be priced says so.
+    const bad: ProviderResponse = { text: "ok", toolCalls: [], usage: { inputTokens: 5, cachedTokens: 9, outputTokens: 1 } };
+    const priced = setup(scripted([bad]), usdToNano(1));
+    await priced.metered(request());
+    expect(priced.trace[0]).toMatchObject({ outcome: "retained", failure: { kind: "unpriceable" } });
+    // A settled request carries no failure.
+    const fine = setup(scripted([textResponse("ok", usage)]), usdToNano(1));
+    await fine.metered(request());
+    expect(fine.trace[0]!.failure).toBeUndefined();
   });
 
   it("keeps the full hold when the provider throws after dispatch", async () => {

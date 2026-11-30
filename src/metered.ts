@@ -114,6 +114,8 @@ export interface TraceEvent {
   reasoningTokens?: number;
   /** Set when the guard's own assumptions failed and the envelope was suspended. */
   breach?: string;
+  /** On a retained request: what kind of failure it was, so it can be told apart later. See `failureOf`. */
+  failure?: Failure;
   /** What the envelope must assume is spent after this event. */
   committedNano?: number;
 }
@@ -143,6 +145,43 @@ export interface MeteredDeps {
 }
 
 const utf8Length = (text: string) => new TextEncoder().encode(text).length;
+
+/**
+ * What kind of failure kept a hold, as far as this program can tell. It holds no text from
+ * the reply or from an error message: only a kind, a status code, a system error code that
+ * is a plain identifier, and how long after sending the failure came. It says nothing
+ * certain about billing: a request that failed may still have been charged.
+ *
+ *   http         the API answered with an error status (a 429, a 500, …)
+ *   timeout      the whole exchange did not finish in time and was aborted
+ *   network      the connection failed, e.g. ECONNRESET or ENOTFOUND
+ *   no-usage     a reply came, with no usage block to price it by
+ *   unpriceable  a reply came, with a usage block that cannot be priced
+ *   other        anything else
+ */
+export interface Failure {
+  kind: "http" | "timeout" | "network" | "no-usage" | "unpriceable" | "other";
+  status?: number;
+  code?: string;
+  /** Milliseconds from sending to the failure. */
+  afterMs?: number;
+}
+
+/** A system error code is kept only when it looks like one: "ECONNRESET", "UND_ERR_SOCKET". Never free text. */
+const SYSTEM_CODE = /^[A-Z][A-Z0-9_]{1,39}$/;
+
+/** The kind of a failure thrown while sending. Reads only names, numbers and codes. */
+export function failureOf(error: unknown): Failure {
+  if (typeof error !== "object" || error === null) return { kind: "other" };
+  const e = error as { name?: unknown; status?: unknown; code?: unknown; cause?: unknown };
+  if (typeof e.status === "number" && Number.isInteger(e.status) && e.status >= 100 && e.status <= 599) return { kind: "http", status: e.status };
+  if (e.name === "AbortError" || e.name === "TimeoutError") return { kind: "timeout" };
+  const cause = typeof e.cause === "object" && e.cause !== null ? (e.cause as { code?: unknown }) : undefined;
+  const code = [e.code, cause?.code].find((c): c is string => typeof c === "string" && SYSTEM_CODE.test(c));
+  // fetch reports a failed connection as a TypeError, with the system error as its cause.
+  if (code || e.name === "TypeError") return { kind: "network", ...(code ? { code } : {}) };
+  return { kind: "other" };
+}
 
 /**
  * The only way a model request leaves this program.
@@ -266,15 +305,15 @@ export function createMetered(deps: MeteredDeps) {
       emit({ outcome: "not-sent", holdNano, holdBasis, costNano: 0, ...(committedNano !== undefined ? { committedNano } : {}) });
       return { ok: false, attemptId, sent: false, reason };
     };
-    /** Sending began. Whatever happened after, the full hold stays. */
-    const keepHold = async (error: unknown): Promise<MeteredResult> => {
+    /** Sending began. Whatever happened after, the full hold stays. `failure` says what kind of failure it was. */
+    const keepHold = async (error: unknown, failure: Failure): Promise<MeteredResult> => {
       let committedNano: number | undefined;
       try {
         committedNano = (await deps.store.retain({ envelope: deps.envelope, attemptId })).committedNano;
       } catch {
         // Still reserved in the store, so the hold is kept either way.
       }
-      emit({ outcome: "retained", holdNano, holdBasis, costNano: holdNano, ...(committedNano !== undefined ? { committedNano } : {}) });
+      emit({ outcome: "retained", holdNano, holdBasis, costNano: holdNano, failure, ...(committedNano !== undefined ? { committedNano } : {}) });
       return { ok: false, attemptId, sent: true, reason: "outcome-unknown", error };
     };
 
@@ -283,19 +322,21 @@ export function createMetered(deps: MeteredDeps) {
 
     // ---- 5. Send the frozen body, once. ----
     let response: ProviderResponse;
+    const sentAt = Date.now();
+    const after = () => Math.max(0, Date.now() - sentAt);
     try {
       response = await deps.provider.send(body);
     } catch (error) {
-      return error instanceof NotDispatchedError ? standDown("not-dispatched") : keepHold(error);
+      return error instanceof NotDispatchedError ? standDown("not-dispatched") : keepHold(error, { ...failureOf(error), afterMs: after() });
     }
 
     // ---- 6. Settle. ----
-    if (!response.usage) return keepHold(undefined);
+    if (!response.usage) return keepHold(undefined, { kind: "no-usage", afterMs: after() });
     let cost: number;
     try {
       cost = costNano(response.usage);
     } catch (error) {
-      return keepHold(error); // a usage block that cannot be priced is an unknown cost
+      return keepHold(error, { kind: "unpriceable", afterMs: after() }); // a usage block that cannot be priced is an unknown cost
     }
 
     // Did the guard's own assumptions hold? If not, stop the envelope before anything else goes out.
