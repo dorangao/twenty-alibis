@@ -4,9 +4,9 @@ A bilingual (English / 中文) murder mystery where every suspect is a [Muse Emb
 
 一款中英双语的推理游戏：每个嫌疑人都是一个 Muse Ember 智能体，而真相由代码掌握，不由模型决定。
 
-> **Status: playable with the model off, on your own machine and on a hosted copy.** You can play a case from the briefing to the reveal in a terminal or in a browser, and watch a replay of a solved game; suspects' statements are then worded by code, and nothing is sent or spent. The hosted copy offers two handwritten cases and their replays. Bringing a case of your own works on your own machine only. The parts that use Muse Ember (suspects answering in their own words, the case writer, the self-play detective) exist, are tested with a stand-in provider, and have been run against the real model: in small measured batches, and in a scale run of a hundred generated cases.
+> **Status: playable with the model off, on your own machine and on a hosted copy.** You can play a case from the briefing to the reveal in a terminal or in a browser, and watch a replay of a solved game; suspects' statements are then worded by code, and nothing is sent or spent. The hosted copy offers two handwritten cases and a replay of the lighthouse case. Bringing a case of your own works on your own machine only. The parts that use Muse Ember (suspects answering in their own words, the case writer, the self-play detective) exist, are tested with a stand-in provider, and have been run against the real model: in small measured batches, and in a scale run that tried a hundred settings.
 >
-> **状态：模型关闭时可以玩，在自己的机器上和一个托管的副本上都可以。** 可以在终端或浏览器里把一个案件从简报玩到真相公开，也可以观看一局已破解游戏的回放；此时嫌疑人的陈述由代码写成，不发送任何请求，也不花钱。托管的副本提供两个手写案件和它们的回放。带上你自己的案件只能在自己的机器上用。用到 Muse Ember 的部分（嫌疑人用自己的话回答、案件写作、自我对局的侦探）已经写好，用替身模型测试过，也用真实模型实测过：既有小批量，也有一百个生成案件的规模运行。
+> **状态：模型关闭时可以玩，在自己的机器上和一个托管的副本上都可以。** 可以在终端或浏览器里把一个案件从简报玩到真相公开，也可以观看一局已破解游戏的回放；此时嫌疑人的陈述由代码写成，不发送任何请求，也不花钱。托管的副本提供两个手写案件，以及灯塔案的一局回放。带上你自己的案件只能在自己的机器上用。用到 Muse Ember 的部分（嫌疑人用自己的话回答、案件写作、自我对局的侦探）已经写好，用替身模型测试过，也用真实模型实测过：既有小批量，也有试写一百个场景的规模运行。
 
 ## The idea · 核心思路
 
