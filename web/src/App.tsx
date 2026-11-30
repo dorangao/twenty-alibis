@@ -346,7 +346,7 @@ function Library({ cases, down, replays, lang, busy, onOpen, onWatch }: { cases:
   const all = cases?.cases ?? [];
   const groups = [
     { by: "hand", title: S.byHand, hint: S.byHandHint, cards: all.filter((c) => c.by === "hand") },
-    { by: "model", title: S.byModel, hint: S.byModelHint, cards: all.filter((c) => c.by !== "hand" && !c.local) },
+    { by: "model", title: S.byModel, hint: S.byModelHint, cards: all.filter((c) => c.by === "model" && !c.local) },
     { by: "local", title: S.local, hint: S.localHint, cards: all.filter((c) => c.local) },
   ];
   return (

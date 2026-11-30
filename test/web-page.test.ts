@@ -353,11 +353,12 @@ describe("the released lighthouse", () => {
     expect([...SHELF.map((n) => n.id)].sort()).toEqual([archivePass.id, ...RELEASED_IDS].sort());
     expect(SHELF.filter((n) => n.by === "hand").map((n) => n.id)).toEqual([archivePass.id, "lighthouse"]);
     for (const n of SHELF.filter((n) => n.by === "model")) expect(n.solvedIn, n.id).toBeGreaterThan(0);
-    // A case on an author's own machine comes after them, as written by the model, with no count.
+    // A case on an author's own machine comes after them, with no author and no count: here a
+    // handwritten plot under a new id, which must not be shown as written by the model.
     const own = { ...lighthouse, id: "my-own-case" };
     const cards = libraryCards([own, ...loadLibrary(join(repo, "cases/released")).cases]);
     expect(cards.map((c) => c.id)).toEqual([...SHELF.map((n) => n.id), "my-own-case"]);
-    expect(cards.at(-1)).toMatchObject({ by: "model" });
+    expect(cards.at(-1)).not.toHaveProperty("by");
     expect(cards.at(-1)).not.toHaveProperty("solvedIn");
     expect(cards.at(-1)!.local).toBe(true);
     expect(cards.slice(0, -1).every((c) => c.local === undefined)).toBe(true);

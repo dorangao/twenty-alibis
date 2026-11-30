@@ -38,11 +38,11 @@ export interface CaseCard {
   suspects: number;
   rooms: number;
   actions: number;
-  /** Who wrote it: by hand, or Muse Ember. */
-  by: "hand" | "model";
+  /** Who wrote it: by hand, or Muse Ember. Not given for a case the shelf does not name: who wrote that is not known here. */
+  by?: "hand" | "model";
   /** For a case Muse Ember wrote: the turns the self-play detective took to solve it. */
   solvedIn?: number;
-  /** Set on a case the shelf does not name: one on an author's own machine, not released. */
+  /** Set on a case the shelf does not name: one on an author's own machine, not released, by whoever wrote it. */
   local?: true;
 }
 
@@ -169,9 +169,8 @@ export function caseCard(c: Case): CaseCard {
     suspects: c.suspects.length,
     rooms: c.locations.length,
     actions: c.sessionCap,
-    by: note?.by ?? "model",
+    ...(note ? { by: note.by } : { local: true as const }),
     ...(note?.solvedIn !== undefined ? { solvedIn: note.solvedIn } : {}),
-    ...(note ? {} : { local: true as const }),
   };
 }
 

@@ -31,8 +31,8 @@ export const S = {
   byHandHint: s("Two cases written by hand. The short one is a good place to start.", "两个手写的案件。短的那个适合先玩。"),
   byModel: s("Written by Muse Ember", "由 Muse Ember 写成"),
   byModelHint: s(
-    "In the scale run Muse Ember wrote a case for each of 100 settings. 92 passed every check, the solver's included. The self-play detective played 48 of them to a verdict and solved all 48. Ten of those were shortlisted and approved for release.",
-    "在规模运行中，Muse Ember 为 100 个场景各写了一个案件。92 个通过了包括求解器在内的全部检查。自我对局的侦探把其中 48 个玩到了指认，48 个全部破解。其中十个列入候选，并获准发布。",
+    "In the scale run Muse Ember tried 100 settings, and 92 became cases that passed every check, the solver's included. The self-play detective started 50 games: 48 reached a verdict and all 48 were solved; two stopped before a verdict. Ten of the solved cases were released.",
+    "在规模运行中，Muse Ember 尝试了 100 个场景，其中 92 个写成了通过包括求解器在内全部检查的案件。自我对局的侦探开了 50 局：48 局走到指认，全部破解；另有两局在指认前中止。已破解的案件中有十个获准发布。",
   ),
   local: s("Other cases on this machine", "本机上的其他案件"),
   localHint: s("Case files on this machine that pass the gate but are not released.", "本机上通过检查、但没有发布的案件文件。"),

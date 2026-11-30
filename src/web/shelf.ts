@@ -3,7 +3,7 @@
  * in how many turns the self-play detective solved it in the scale run (from its saved game).
  * The library lists cases in this order: two handwritten, then the ten written by Muse Ember,
  * the three that read best first. A case not named here (one on an author's own machine) is
- * shown after these, as written by the model, with no count.
+ * shown after these, on a shelf of its own, with no author and no count.
  */
 export const SHELF: readonly { id: string; by: "hand" | "model"; solvedIn?: number }[] = [
   { id: "archive-pass", by: "hand" },
