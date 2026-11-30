@@ -57,8 +57,20 @@ describe("the deployed settings check", () => {
   it("flags the wrong envelope or origin", () => {
     const r = check({ env: env({ SPEND_ENVELOPE: "local", PUBLIC_ORIGIN: "https://other.example" }) });
     expect(r.problems).toBe(2);
-    expect(text(r)).toContain('expected "deployed"');
-    expect(text(r)).toContain("expected https://alibis.example");
+    expect(text(r)).toContain('is not "deployed"');
+    expect(text(r)).toContain("does not match --origin");
+    // The values in the settings are not echoed.
+    expect(text(r)).not.toContain("local\"");
+    expect(text(r)).not.toContain("other.example");
+  });
+
+  it("shows an operator's notes only as present or not", () => {
+    const authorized = text(check({ store: read({ paidAllowed: "NOTE-A from someone" }) }));
+    expect(authorized).toContain("authorized");
+    expect(authorized).not.toContain("NOTE-A");
+    const suspended = text(check({ store: read({ suspended: "NOTE-B breach detail" }) }));
+    expect(suspended).toContain("SUSPENDED");
+    expect(suspended).not.toContain("NOTE-B");
   });
 
   it("is off, and says why, for each missing piece", () => {
@@ -84,10 +96,13 @@ describe("the deployed settings check", () => {
 
   it("compares with what the live site says", () => {
     expect(check({ live: { model: "off" } }).problems).toBe(1);
-    expect(check({ live: { error: "TimeoutError" } }).problems).toBe(1);
+    expect(check({ live: { error: "timeout" } }).problems).toBe(1);
+    expect(check({ live: { error: "timeout" } }).liveModel).toBeNull();
+    expect(check({}).liveModel).toBeNull();
     // A pulled file lacks a sensitive key; the host may still have it.
     const noKey = check({ env: env({ EMBER_API_KEY: undefined }), live: { model: "on" } });
     expect(noKey.newGame).toBe("off");
+    expect(noKey.liveModel).toBe("on");
     expect(noKey.problems).toBe(0);
     // But not when something else is off as well.
     expect(check({ env: env({ EMBER_API_KEY: undefined }), store: read({ paidAllowed: null }), live: { model: "on" } }).problems).toBe(1);
