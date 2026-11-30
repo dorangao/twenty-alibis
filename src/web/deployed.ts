@@ -1,15 +1,14 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ANSWER_OUTPUT_TOKENS } from "../agents/suspect-turn";
 import type { Case } from "../case/schema";
 import type { Metered, TraceEvent } from "../metered";
 import { guardedModel, readSpendConfig, resolveApiKey } from "../runtime";
-import { absoluteWorstNano } from "../spend/pricing";
 import { connectRedis } from "../spend/redis-client";
 import type { ScriptRunner } from "../spend/redis-store";
 import type { EnvelopeTotals } from "../spend/store";
 import { DEFAULT_LIMITS, redisAllowance, type AllowanceLimits } from "./allowance";
 import { handleRequest, serverFailure } from "./api";
 import { loadLibrary } from "./library";
+import { envelopeClosed } from "./model-state";
 import { requestOf, respond } from "./node";
 import { redisSessions } from "./redis-sessions";
 
@@ -225,8 +224,6 @@ export function deployedApi(parts: DeployedParts): (request: Request) => Promise
   const now = parts.now ?? Date.now;
   const sessions = redisSessions(parts.redis, { prefix: parts.prefix });
   const allowance = redisAllowance(parts.redis, { prefix: parts.prefix, limits: parts.limits });
-  // The most one request can hold. With less room than this in the envelope, none can be sent.
-  const oneRequest = absoluteWorstNano(ANSWER_OUTPUT_TOKENS);
   let seen: { at: number; off: boolean } | null = null;
   const modelOff = async (fresh: boolean): Promise<boolean> => {
     const model = parts.model;
@@ -235,8 +232,7 @@ export function deployedApi(parts: DeployedParts): (request: Request) => Promise
     let off = true;
     try {
       const { totals, limitNano } = await model.snapshot();
-      // The limit in force is the smaller of the two, as it is when a request is reserved.
-      off = totals.suspended !== null || totals.paidAllowed === null || Math.min(model.limitNano, limitNano) - totals.committedNano < oneRequest;
+      off = envelopeClosed(totals, model.limitNano, limitNano) !== null;
     } catch {
       // The counter cannot be read: nothing would be admitted, so the model is off.
       off = true;
