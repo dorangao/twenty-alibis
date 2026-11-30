@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { archiveFailTwin, archivePass } from "../src/case/fixtures/archive";
 import type { Case } from "../src/case/schema";
 import { solve } from "../src/case/solver";
-import { accuse, actionsLeft, ask, heldBy, inspect, inspectionMenu, notebook, reveal, SessionError, startSession, topicMenu, type Session } from "../src/game/session";
+import { accuse, actionsLeft, ask, FREE_MISSES, heldBy, inspect, inspectionMenu, notebook, reveal, SessionError, startSession, topicMenu, type Session } from "../src/game/session";
 import { createMetered } from "../src/metered";
 import { FakeProvider } from "../src/provider/fake";
 import type { ProviderRequest, ProviderResponse } from "../src/provider/types";
@@ -214,7 +214,9 @@ describe("asking", () => {
     const { session, turn, recorded } = await ask(metered, c, startSession(c, "s1"), { suspect: "s-ada", question: "Where were you?" });
     expect(recorded).toBe(true);
     expect(turn).toMatchObject({ source: "deflection", requests: 1, problem: "failed:outcome-unknown" });
-    expect(session).toMatchObject({ actions: 1, asked: 1 });
+    // Kept, but it brought no statement: one of the free misses.
+    expect(session).toMatchObject({ actions: 0, asked: 1 });
+    expect(session.turns[0]!.miss).toBe(1);
   });
 });
 
@@ -274,7 +276,9 @@ describe("hearing something again", () => {
     s = reworded.session;
     const other = await ask(metered, c, s, { suspect: "s-dev", question: "What did you see?" });
     expect(other.replayed).toBe(false);
-    expect(other.session).toMatchObject({ actions: 3, asked: 3 });
+    // Three questions with no statement: all three free.
+    expect(other.session).toMatchObject({ actions: 0, asked: 3 });
+    expect(other.session.turns.map((t) => t.miss)).toEqual([1, 2, 3]);
     expect(provider.dispatched).toBe(3);
   });
 
@@ -321,6 +325,58 @@ describe("hearing something again", () => {
     expect(again.replayed).toBe(false);
     expect(again.turn).toMatchObject({ topic: "t-ada-2100", source: "model" });
     expect(provider.dispatched).toBe(3);
+  });
+});
+
+describe("questions that bring no statement", () => {
+  it("the first three in a session use no action; the fourth uses one", async () => {
+    const { metered, provider } = setup();
+    expect(FREE_MISSES).toBe(3);
+    let s = startSession(c, "s1");
+    const used: number[] = [];
+    for (const question of ["What did you see?", "Anything odd?", "Who do you trust?", "Where do you live?"]) {
+      const result = await ask(metered, c, s, { suspect: "s-clara", question });
+      expect(result.turn, question).toMatchObject({ source: "deflection", statements: [] });
+      s = result.session;
+      used.push(s.actions);
+    }
+    expect(used).toEqual([0, 0, 0, 1]);
+    expect(s.turns.map((t) => t.miss)).toEqual([1, 2, 3, 4]);
+    expect(s.asked).toBe(4);
+    expect(provider.dispatched).toBe(4); // each was still sent
+  });
+
+  it("a typed question that brings a statement is no miss and uses one action", async () => {
+    const { metered } = setup();
+    const typed = await ask(metered, c, startSession(c, "s1"), { suspect: "s-ada", question: "So where were you?" });
+    expect(typed.turn.statements.length).toBeGreaterThan(0);
+    expect(typed.session.actions).toBe(1);
+    expect(typed.session.turns[0]!.miss).toBeUndefined();
+  });
+
+  it("a menu topic is never a miss", async () => {
+    const { metered } = setup();
+    const { session } = await ask(metered, c, startSession(c, "s1"), { suspect: "s-ada", topic: "t-ada-2100" });
+    expect(session.turns[0]!.miss).toBeUndefined();
+    expect(session.actions).toBe(1);
+  });
+
+  it("asking the same words again changes nothing and is not counted again", async () => {
+    const { metered, provider } = setup();
+    const first = await ask(metered, c, startSession(c, "s1"), { suspect: "s-clara", question: "What did you see?" });
+    const again = await ask(metered, c, first.session, { suspect: "s-clara", question: "what did you see?" });
+    expect(again.replayed).toBe(true);
+    expect(again.session).toBe(first.session);
+    expect(provider.dispatched).toBe(1);
+  });
+
+  it("needs an action left to be asked, free or not", async () => {
+    const { metered, provider } = setup();
+    let s = startSession(short, "s1");
+    s = (await ask(metered, short, s, { suspect: "s-ada", topic: "t-ada-2100" })).session;
+    s = (await ask(metered, short, s, { suspect: "s-ben", topic: "t-ben-2100" })).session;
+    expect(await code(() => ask(metered, short, s, { suspect: "s-clara", question: "What did you see?" }))).toBe("cap");
+    expect(provider.dispatched).toBe(2);
   });
 });
 

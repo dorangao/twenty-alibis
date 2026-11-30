@@ -4,7 +4,7 @@ import type { LineSource } from "../agents/suspect-turn";
 import type { Case, Text } from "../case/schema";
 import { gossipEvery } from "../game/gossip";
 import { NOTE_MARK, PROOF_RULES } from "../game/rules";
-import { actionsLeft, gossipDue, inspectionMenu, notebook, reveal, topicMenu, type Missing } from "../game/session";
+import { actionsLeft, FREE_MISSES, gossipDue, inspectionMenu, notebook, reveal, topicMenu, type Missing } from "../game/session";
 import type { SessionRecord } from "./sessions";
 
 /**
@@ -141,6 +141,11 @@ export interface Line {
    * uses it to say "ask someone else" or "ask about the case".
    */
   scope?: QuestionScope;
+  /**
+   * Set on a question in the player's own words that brought no statement. `free`: it used no
+   * action. `left`: how many more such questions are free after this one.
+   */
+  miss?: { free: boolean; left: number };
 }
 
 const UNKNOWN: Text = { en: "?", zh: "？" };
@@ -292,7 +297,8 @@ export function viewOf(c: Case, record: SessionRecord, model: "on" | "off", inte
   view.transcript = view.transcript.map((line, i) => {
     const r = s.turns[i]!;
     const scope = scopeOf(visible, r.question, r.turn);
-    return scope ? { ...line, scope } : line;
+    const miss = r.miss !== undefined ? { free: r.miss <= FREE_MISSES, left: Math.max(0, FREE_MISSES - r.miss) } : undefined;
+    return { ...line, ...(scope ? { scope } : {}), ...(miss ? { miss } : {}) };
   });
   if (s.verdict) {
     const v = s.verdict;

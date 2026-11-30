@@ -92,12 +92,12 @@ export const S = {
     "这个问题和案件有关，但这个人对此没有可说的。每个人只谈自己知道的事：试试上面列出的话题，或者去问别人。",
   ),
   scopeUnclear: s(
-    "No statement this time. Try one of this person's topics above, or ask where someone was and when, what they had, or who had a reason.",
-    "这次没有得到陈述。可以试试上面列出的话题，或者问某人什么时候在哪里、手上有什么、谁有动机。",
+    "No statement this time. Ask about the case: try one of this person's topics above, or ask where someone was and when, what they had, or who had a reason.",
+    "这次没有得到陈述。请问和案件有关的问题：试试上面列出的话题，或者问某人什么时候在哪里、手上有什么、谁有动机。",
   ),
   scopeOff: s(
-    "That does not look like a question about the case. Ask where someone was and when, what they had, or who had a reason.",
-    "这个问题看起来和案件无关。可以问某人什么时候在哪里、手上有什么、谁有动机。",
+    "That does not look like a question about the case. Ask about the case: where someone was and when, what they had, or who had a reason.",
+    "这个问题看起来和案件无关。请问和案件有关的问题：某人什么时候在哪里、手上有什么、谁有动机。",
   ),
   noted: s("noted", "条已记入笔记本"),
   againEn: s("again, in English", "再听一遍（英文）"),
@@ -162,6 +162,13 @@ export function victimLine(lang: Lang, v: { name: Text; died: { slot: string; ro
   const elsewhere = v.found.room.en !== v.died.room.en || v.found.room.zh !== v.died.room.zh;
   if (lang === "en") return `${v.name.en} died at ${v.died.slot} in the ${v.died.room.en.toLowerCase()} and was found ${elsewhere ? `in the ${v.found.room.en.toLowerCase()} ` : ""}at ${v.found.slot}.`;
   return `${v.name.zh}于 ${v.died.slot} 死在${v.died.room.zh}，${v.found.slot} ${elsewhere ? `在${v.found.room.zh}` : ""}被发现。`;
+}
+
+/** Under a question in the player's own words that brought no statement: whether it used an action, and how many free ones are left. */
+export function missLine(lang: Lang, miss: { free: boolean; left: number }): string {
+  if (!miss.free) return lang === "en" ? "This question used an action: only the first three questions with no statement are free." : "这次提问消耗了一次行动：没有得到陈述的提问只有前三次免费。";
+  if (miss.left > 0) return lang === "en" ? `This question used no action. ${miss.left} more with no statement can be free.` : `这次提问没有消耗行动。没有得到陈述的提问还能免费 ${miss.left} 次。`;
+  return lang === "en" ? "This question used no action. That was the last free one: from now on a question with no statement uses an action." : "这次提问没有消耗行动。免费次数已用完：之后没有得到陈述的提问会消耗行动。";
 }
 
 /** Nanodollars as dollars: small amounts keep four decimals. */

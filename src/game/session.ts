@@ -20,6 +20,9 @@ import { GOSSIP_WAVE, hearsayEvent, hearsayTopics, planRound, roundDue, type Gos
  *    actions. Hearing a topic again, asking the very same question again, or looking at a
  *    record again costs nothing and sends nothing: the saved result is returned. A question
  *    in other words is a new question.
+ *  - A question in the player's own words that brings no statement is a miss. The first
+ *    `FREE_MISSES` misses in a session use no action; later ones do. It is still sent, so
+ *    the spend guard counts it like any other.
  *  - What is open depends on what the player holds, by the same rule the solver uses.
  *  - The notebook holds records and statements. A statement is worded by code. A contradiction
  *    is shown when a held, authoritative record and a heard statement cannot both be true.
@@ -52,6 +55,9 @@ export class SessionError extends Error {
   }
 }
 
+/** How many questions in the player's own words may bring no statement without using an action. */
+export const FREE_MISSES = 3;
+
 /** A question may not be longer than this many characters. */
 export const MAX_QUESTION_CHARS = 300;
 
@@ -62,6 +68,11 @@ export interface TurnRecord {
   /** The topics that were open to this suspect when the question was asked. */
   menu: string[];
   turn: SuspectTurn;
+  /**
+   * Set on a question in the player's own words that brought no statement: which miss of the
+   * session it was, counting from 1. A miss numbered up to `FREE_MISSES` used no action.
+   */
+  miss?: number;
 }
 
 export type Missing = "opportunity" | "means" | "motive";
@@ -116,6 +127,9 @@ export function heldBy(session: Session): Set<string> {
 }
 
 export const actionsLeft = (c: Case, session: Session): number => Math.max(0, c.sessionCap - session.actions);
+
+/** Misses so far: questions in the player's own words that brought no statement. */
+export const missesOf = (session: Session): number => session.turns.filter((r) => r.miss !== undefined).length;
 
 function check(c: Case, session: Session): void {
   if (session.caseId !== c.id) throw new Error(`session ${session.id} belongs to case ${session.caseId}, not ${c.id}`);
@@ -274,7 +288,11 @@ export async function ask(metered: Metered, c: Case, session: Session, args: Ask
 
   // Nothing left this machine and there is nothing to note down: as if it was never asked.
   if (turn.requests === 0 && turn.statements.length === 0) return { session: { ...session, asked: n }, turn, replayed: false, recorded: false };
-  return { session: { ...session, asked: n, actions: session.actions + 1, turns: [...session.turns, { n, question, menu, turn }] }, turn, replayed: false, recorded: true };
+  // The player's own words and nothing to note down: a miss. The first few are free.
+  const miss = args.topic === undefined && turn.statements.length === 0 ? missesOf(session) + 1 : undefined;
+  const used = miss !== undefined && miss <= FREE_MISSES ? 0 : 1;
+  const record: TurnRecord = { n, question, menu, turn, ...(miss !== undefined ? { miss } : {}) };
+  return { session: { ...session, asked: n, actions: session.actions + used, turns: [...session.turns, record] }, turn, replayed: false, recorded: true };
 }
 
 /** Two questions are the same when they differ only in case, width or spacing. Nothing cleverer is attempted. */

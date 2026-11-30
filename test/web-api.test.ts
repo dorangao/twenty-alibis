@@ -743,6 +743,32 @@ describe("the game over HTTP, with a model", () => {
     expect(answered.body.view.transcript[0]).not.toHaveProperty("scope");
   });
 
+  it("shows which questions with no statement were free, and how many free ones are left", async () => {
+    const nothing = (request: ProviderRequest): ProviderResponse =>
+      request.tools?.length ? { text: null, toolCalls: [{ id: "call_1", name: "recall", arguments: JSON.stringify({ topic: "none" }) }], usage, finishReason: "tool_calls" } : wellBehaved(request);
+    const { metered } = live(nothing);
+    const { act, start } = server({ metered, modelOff: false });
+    let view = await start(lighthouse.id);
+    const used: number[] = [];
+    for (const question of ["What's your favourite song?", "那晚十点二十你在哪儿？", "Where can I buy pizza?", "Do you like tea?"]) {
+      view = (await act(view, "ask", { person: "P1", question })).body.view;
+      used.push(view.actions.used);
+    }
+    expect(used).toEqual([0, 0, 0, 1]);
+    expect(view.transcript.map((line) => line.miss)).toEqual([
+      { free: true, left: 2 },
+      { free: true, left: 1 },
+      { free: true, left: 0 },
+      { free: false, left: 0 },
+    ]);
+    // A line with a statement in it is no miss.
+    const { metered: answering } = live();
+    const other = server({ metered: answering, modelOff: false });
+    const answered = await other.act(await other.start(lighthouse.id), "ask", { person: "P1", question: "What's your favourite song?" });
+    expect(answered.body.view.transcript[0]).not.toHaveProperty("miss");
+    expect(answered.body.view.actions.used).toBe(1);
+  });
+
   it("judges the hint by the page only: two cases that look the same get the same hint", async () => {
     const none = (request: ProviderRequest): ProviderResponse =>
       request.tools?.length ? { text: null, toolCalls: [{ id: "call_1", name: "recall", arguments: JSON.stringify({ topic: "none" }) }], usage, finishReason: "tool_calls" } : wellBehaved(request);
@@ -1894,7 +1920,14 @@ describe("gossip over HTTP", () => {
     // The second round, when it comes, is asked for under its own ids.
     const idsBefore = state.ids.length;
     let v = next.body.view;
+    // A typed question with no statement is free, so it does not bring the round on.
     v = (await s.act(v, "ask", { person: "P3", question: "What did you see?" })).body.view;
+    expect(v.actions.used).toBe(3);
+    // Nothing new is left on the menu. The fourth question with no statement uses an action.
+    for (const question of ["Anything else?", "And after that?"]) v = (await s.act(v, "ask", { person: "P3", question })).body.view;
+    expect(v.actions.used).toBe(3);
+    v = (await s.act(v, "ask", { person: "P3", question: "Who else was there?" })).body.view;
+    expect(v.transcript.at(-1)!.miss).toEqual({ free: false, left: 0 });
     expect(v.actions.used).toBe(4);
     expect(v.gossip!.due).toBe(true);
     const second = await s.act(v, "gossip");
