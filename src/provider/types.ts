@@ -72,7 +72,21 @@ export interface Provider {
  * Thrown by `send` only when it is certain that nothing left this machine: a local check
  * failed before any network call. Once a request has been handed to the network, every
  * failure, including an HTTP error reply, counts as "may have been billed".
+ *
+ * Only an error made by this constructor counts: see `isNotDispatched`. Something that merely
+ * looks like one (its prototype set to this class's, its name copied) is not one, because it
+ * would release a hold without anyone knowing that nothing was sent.
  */
+const made = new WeakSet<object>();
 export class NotDispatchedError extends Error {
   override readonly name = "NotDispatchedError";
+  constructor(message?: string) {
+    super(message);
+    made.add(this);
+  }
+}
+
+/** True only for an error this module's constructor made. It runs no code of the value it is given. */
+export function isNotDispatched(value: unknown): boolean {
+  return typeof value === "object" && value !== null && made.has(value);
 }

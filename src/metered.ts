@@ -1,7 +1,7 @@
 import { MODEL, TIER_LIMIT_TOKENS, absoluteWorstNano, costNano, worstCaseNano } from "./spend/pricing";
 import type { SpendStore } from "./spend/store";
 import {
-  NotDispatchedError,
+  isNotDispatched,
   type ChatMessage,
   type Provider,
   type ProviderRequest,
@@ -363,13 +363,9 @@ export function createMetered(deps: MeteredDeps) {
       afterMs = Math.max(0, Math.round(monotonicMs() - sentAt));
       // Only a provider that is sure nothing left this machine may release the hold. If even
       // that cannot be told, the request may have gone out, and the hold is kept.
-      let notDispatched = false;
-      try {
-        notDispatched = error instanceof NotDispatchedError;
-      } catch {
-        notDispatched = false;
-      }
-      if (notDispatched) return standDown("not-dispatched");
+      // A membership test on a private set: it runs none of the thrown value's own code, and
+      // nothing but this program's own NotDispatchedError can pass it.
+      if (isNotDispatched(error)) return standDown("not-dispatched");
       let failure: Failure = { kind: "other" };
       try {
         failure = failureOf(error);

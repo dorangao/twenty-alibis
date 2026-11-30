@@ -187,6 +187,31 @@ describe("metered()", () => {
     expect(reads).toBe(1);
   });
 
+  it("releases a hold only for a real NotDispatchedError, not for something dressed as one", async () => {
+    const fakes: unknown[] = [
+      Object.create(NotDispatchedError.prototype),
+      Object.assign(Object.create(NotDispatchedError.prototype), { name: "NotDispatchedError", message: "trust me" }),
+      Object.assign(new Error("trust me"), { name: "NotDispatchedError" }),
+    ];
+    for (const fake of fakes) {
+      const provider = new FakeProvider(() => {
+        throw fake;
+      });
+      const { metered, store } = setup(provider, usdToNano(1));
+      expect(await metered(request())).toMatchObject({ ok: false, sent: true, reason: "outcome-unknown" });
+      expect((await store.totals("test")).retainedNano).toBe(hold);
+    }
+    // The real one still settles at zero.
+    const real = setup(
+      new FakeProvider(() => {
+        throw new NotDispatchedError("checked locally");
+      }),
+      usdToNano(1),
+    );
+    expect(await real.metered(request())).toMatchObject({ ok: false, sent: false, reason: "not-dispatched" });
+    expect(await real.store.totals("test")).toMatchObject({ retainedNano: 0, committedNano: 0 });
+  });
+
   it("times the send itself, on a clock that only moves forward", async () => {
     const clock = vi.spyOn(performance, "now");
     let t = 1_000;
