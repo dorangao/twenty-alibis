@@ -27,6 +27,17 @@ export const S = {
   libraryDownReplays: s("The cases cannot be reached right now. The replays below still play. Reload the page to try again.", "现在连不上案件服务器。下面的回放仍然可以观看。请刷新页面重试。"),
   noCases: s("No case is available.", "暂无可玩的案件。"),
   backToCases: s("All cases", "所有案件"),
+  byHand: s("Written by hand", "手写的案件"),
+  byHandHint: s("Two cases written by hand. The short one is a good place to start.", "两个手写的案件。短的那个适合先玩。"),
+  byModel: s("Written by Muse Ember", "由 Muse Ember 写成"),
+  byModelHint: s(
+    "In the scale run Muse Ember wrote a case for each of 100 settings. 92 passed every check, the solver's included. The self-play detective played 48 of them to a verdict and solved all 48. Ten of those were shortlisted and approved for release.",
+    "在规模运行中，Muse Ember 为 100 个场景各写了一个案件。92 个通过了包括求解器在内的全部检查。自我对局的侦探把其中 48 个玩到了指认，48 个全部破解。其中十个列入候选，并获准发布。",
+  ),
+  local: s("Other cases on this machine", "本机上的其他案件"),
+  localHint: s("Case files on this machine that pass the gate but are not released.", "本机上通过检查、但没有发布的案件文件。"),
+  startHere: s("Start here", "从这里开始"),
+  hasReplay: s("Has a replay below", "下面有回放"),
 
   replays: s("Replays", "回放"),
   replaysHint: s("A solved game, played back step by step. Watching sends nothing and spends nothing. A replay shows who did it.", "一局已破解的游戏，一步一步回放。观看不发送任何请求，也不产生费用。回放会揭示凶手是谁。"),
@@ -175,6 +186,9 @@ export function freeMissesLine(lang: Lang, left: number): string {
   if (left > 0) return lang === "en" ? `A question that brings no statement uses no action: ${left} of 3 still free.` : `没有得到陈述的提问不消耗行动：还剩 ${left} 次（共 3 次）。`;
   return lang === "en" ? "The three free questions with no statement are used: from now on one uses an action." : "三次没有得到陈述的免费提问已用完：之后每次会消耗一次行动。";
 }
+
+/** On a card Muse Ember wrote: the turns the self-play detective took to solve it. */
+export const solvedLine = (lang: Lang, turns: number): string => (lang === "en" ? `Solved by the detective agent in ${turns} turns` : `侦探智能体 ${turns} 回合破案`);
 
 /** Nanodollars as dollars: small amounts keep four decimals. */
 export const dollars = (nano: number): string => `$${(nano / 1_000_000_000).toFixed(4)}`;

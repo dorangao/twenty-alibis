@@ -8,7 +8,7 @@ import { accuse, ask, gossipDue, gossipRound, heldBy, inspect, MAX_QUESTION_CHAR
 import type { Metered } from "../metered";
 import type { Allowance } from "./allowance";
 import type { SessionRecord, SessionStore } from "./sessions";
-import { caseCard, handlesOf, scopeOf, viewOf, visibleText, withHandles, type CaseCard, type View } from "./view";
+import { handlesOf, libraryCards, scopeOf, viewOf, visibleText, withHandles, type CaseCard, type View } from "./view";
 
 /**
  * The game over HTTP: one function from a request to a response.
@@ -296,7 +296,7 @@ async function route(request: Request, deps: ApiDeps): Promise<Response> {
 
   if (parts.length === 2 && parts[1] === "cases") {
     if (request.method !== "GET") return fail("method");
-    return json(200, { cases: deps.cases.map(caseCard), model: deps.modelOff ? "off" : "on" } satisfies CasesReply);
+    return json(200, { cases: libraryCards(deps.cases), model: deps.modelOff ? "off" : "on" } satisfies CasesReply);
   }
 
   if (parts[1] !== "sessions") return fail("not-found");

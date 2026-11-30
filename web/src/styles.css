@@ -271,6 +271,34 @@ p {
   align-self: flex-start;
 }
 
+.shelf {
+  margin-top: 1.75rem;
+}
+
+.shelf-title {
+  margin: 0 0 0.25rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.1rem 0 0.4rem;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.chip.solved {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
 .model {
   font-size: 0.9rem;
   border-left: 3px solid var(--line);

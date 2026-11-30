@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prepareOutputDir } from "../scripts/build-output-dir";
 import { archivePass } from "../src/case/fixtures/archive";
 import { RELEASED_FILES, RELEASED_IDS, RELEASED_LIGHTHOUSE } from "../src/web/released";
+import { SHELF } from "../src/web/shelf";
 import { createMetered, type TraceEvent } from "../src/metered";
 import { FakeProvider } from "../src/provider/fake";
 import type { ProviderRequest, ProviderResponse } from "../src/provider/types";
@@ -575,7 +576,10 @@ server.listen(0, "127.0.0.1", () => console.log("PORT " + server.address().port)
     expect(r.status).toBe(200);
     const listed = (await r.json()) as CasesReply;
     expect(listed.model).toBe("off");
-    expect(listed.cases.map((c) => c.id)).toEqual([archivePass.id, ...RELEASED_IDS]);
+    // In the shelf's order: the two handwritten cases, then the ten Muse Ember wrote, each with the detective's turns.
+    expect(listed.cases.map((c) => c.id)).toEqual(SHELF.map((n) => n.id));
+    expect([...listed.cases.map((c) => c.id)].sort()).toEqual([archivePass.id, ...RELEASED_IDS].sort());
+    expect(listed.cases.map((c) => [c.by, c.solvedIn ?? null])).toEqual(SHELF.map((n) => [n.by, n.solvedIn ?? null]));
     expect(listed.cases.slice(0, 2).map((c) => [c.id, c.suspects, c.actions])).toEqual([
       [archivePass.id, 8, 40],
       ["lighthouse", 20, 25],
@@ -587,7 +591,7 @@ server.listen(0, "127.0.0.1", () => console.log("PORT " + server.address().port)
     const { base, errors } = await run({ PUBLIC_ORIGIN: "https://game.test", REDIS_URL: redisUrl!, SPEND_ENVELOPE: `test-${randomUUID()}`, SPEND_LIMIT_USD: "1", WEB_KEY_PREFIX: mine });
     const cases = (await (await fetch(`${base}/api/cases`)).json()) as CasesReply;
     expect(cases.model).toBe("off");
-    expect(cases.cases.map((c) => c.id)).toEqual([archivePass.id, ...RELEASED_IDS]);
+    expect(cases.cases.map((c) => c.id)).toEqual(SHELF.map((n) => n.id));
 
     const post = (path: string, body: unknown, cookie?: string, origin = "https://game.test") => fetch(`${base}${path}`, { method: "POST", headers: { origin, "content-type": "application/json", ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
     // Not from the game's page: refused.

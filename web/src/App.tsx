@@ -3,7 +3,7 @@ import { api, GameError, type CasesReply, type View, type ViewReply } from "./ap
 import { GOSSIP_LOOK_MS, GOSSIP_LOOKS, roundSummary, unconfirmedSends } from "./gossip-text";
 import { supersedes, type Stamp } from "./latest";
 import { listReplays, loadReplay, PREVIEW, REPLAYS, stepBy, type Listed, type Replay, type ReplayMove } from "./replay";
-import { dollars, freeMissesLine, missLine, pick, S, victimLine, type Lang, type Text } from "./strings";
+import { dollars, freeMissesLine, missLine, pick, S, solvedLine, victimLine, type Lang, type Text } from "./strings";
 
 type Shown = NonNullable<NonNullable<ViewReply["ask"]>["shown"]>;
 
@@ -343,6 +343,12 @@ function playedBy(lang: Lang, player: Replay["player"]): string {
 
 function Library({ cases, down, replays, lang, busy, onOpen, onWatch }: { cases: CasesReply | null; down: boolean; replays: Listed[]; lang: Lang; busy: boolean; onOpen: (id: string) => void; onWatch: (card: Listed) => void }) {
   const t = (text: Text) => pick(lang, text);
+  const all = cases?.cases ?? [];
+  const groups = [
+    { by: "hand", title: S.byHand, hint: S.byHandHint, cards: all.filter((c) => c.by === "hand") },
+    { by: "model", title: S.byModel, hint: S.byModelHint, cards: all.filter((c) => c.by !== "hand" && !c.local) },
+    { by: "local", title: S.local, hint: S.localHint, cards: all.filter((c) => c.local) },
+  ];
   return (
     <main className="library">
       <h1>{t(S.library)}</h1>
@@ -350,20 +356,33 @@ function Library({ cases, down, replays, lang, busy, onOpen, onWatch }: { cases:
       {cases && <p className={`model ${cases.model}`}>{t(cases.model === "on" ? S.modelOn : S.modelOff)}</p>}
       {!cases && <p className="hint">{t(down ? (replays.length > 0 ? S.libraryDownReplays : S.libraryDown) : S.loading)}</p>}
       {cases && cases.cases.length === 0 && <p className="hint">{t(S.noCases)}</p>}
-      <div className="cards">
-        {cases?.cases.map((c) => (
-          <article className="card" key={c.id}>
-            <h2>{t(c.title)}</h2>
-            <p>{t(c.setting)}</p>
-            <p className="facts">
-              {c.suspects} {t(S.people)} · {c.rooms} {t(S.rooms)} · {c.actions} {t(S.actionsCap)}
-            </p>
-            <button className="primary" disabled={busy} onClick={() => onOpen(c.id)}>
-              {t(S.open)}
-            </button>
-          </article>
-        ))}
-      </div>
+      {groups.map((group) =>
+        group.cards.length === 0 ? null : (
+          <section className="shelf" key={group.by} aria-label={t(group.title)}>
+            <h2 className="shelf-title">{t(group.title)}</h2>
+            <p className="hint">{t(group.hint)}</p>
+            <div className="cards">
+              {group.cards.map((c, i) => (
+                <article className="card" key={c.id}>
+                  <h2>{t(c.title)}</h2>
+                  <p>{t(c.setting)}</p>
+                  <p className="facts">
+                    {c.suspects} {t(S.people)} · {c.rooms} {t(S.rooms)} · {c.actions} {t(S.actionsCap)}
+                  </p>
+                  <p className="chips">
+                    {c.by === "hand" && i === 0 && c.suspects < 20 && <span className="chip">{t(S.startHere)}</span>}
+                    {replays.some((r) => r.id === c.id) && <span className="chip">{t(S.hasReplay)}</span>}
+                    {c.solvedIn !== undefined && <span className="chip solved">{solvedLine(lang, c.solvedIn)}</span>}
+                  </p>
+                  <button className="primary" disabled={busy} onClick={() => onOpen(c.id)}>
+                    {t(S.open)}
+                  </button>
+                </article>
+              ))}
+            </div>
+          </section>
+        ),
+      )}
       {replays.length > 0 && (
         <section className="replays" aria-label={t(S.replays)}>
           <h1>{t(S.replays)}</h1>

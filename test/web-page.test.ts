@@ -12,6 +12,8 @@ import { noModel } from "../src/game/terminal";
 import { MAX_BODY_BYTES, type ApiError, type CasesReply, type ViewReply } from "../src/web/api";
 import { loadLibrary } from "../src/web/library";
 import { lighthouseCase, lighthouseFileText, RELEASED_FILES, RELEASED_IDS, RELEASED_LIGHTHOUSE } from "../src/web/released";
+import { SHELF } from "../src/web/shelf";
+import { libraryCards } from "../src/web/view";
 import { bodyOf, nodeListener } from "../src/web/node";
 import { memorySessions } from "../src/web/sessions";
 import { compilePlot } from "../src/writer/compile";
@@ -345,6 +347,20 @@ describe("the released lighthouse", () => {
     for (const c of library.cases.slice(1)) expect(c.suspects, c.id).toHaveLength(20);
     // Releasing a case is a person's decision: nothing else is in the folder.
     expect(readdirSync(join(repo, "cases/released")).sort()).toEqual(["README.md", ...RELEASED_FILES].sort());
+  });
+
+  it("has a place on the shelf for every case the deployed game offers, and none for anything else", () => {
+    expect([...SHELF.map((n) => n.id)].sort()).toEqual([archivePass.id, ...RELEASED_IDS].sort());
+    expect(SHELF.filter((n) => n.by === "hand").map((n) => n.id)).toEqual([archivePass.id, "lighthouse"]);
+    for (const n of SHELF.filter((n) => n.by === "model")) expect(n.solvedIn, n.id).toBeGreaterThan(0);
+    // A case on an author's own machine comes after them, as written by the model, with no count.
+    const own = { ...lighthouse, id: "my-own-case" };
+    const cards = libraryCards([own, ...loadLibrary(join(repo, "cases/released")).cases]);
+    expect(cards.map((c) => c.id)).toEqual([...SHELF.map((n) => n.id), "my-own-case"]);
+    expect(cards.at(-1)).toMatchObject({ by: "model" });
+    expect(cards.at(-1)).not.toHaveProperty("solvedIn");
+    expect(cards.at(-1)!.local).toBe(true);
+    expect(cards.slice(0, -1).every((c) => c.local === undefined)).toBe(true);
   });
 
   it("holds each released case and nothing of the run that wrote it", () => {

@@ -145,8 +145,8 @@ describe("the game over HTTP, with the model off", () => {
     expect(r.body).toEqual({
       model: "off",
       cases: [
-        { id: archivePass.id, title: archivePass.title, setting: archivePass.setting, suspects: archivePass.suspects.length, rooms: archivePass.locations.length, actions: archivePass.sessionCap },
-        { id: lighthouse.id, title: lighthouse.title, setting: lighthouse.setting, suspects: 20, rooms: lighthouse.locations.length, actions: lighthouse.sessionCap },
+        { id: archivePass.id, title: archivePass.title, setting: archivePass.setting, suspects: archivePass.suspects.length, rooms: archivePass.locations.length, actions: archivePass.sessionCap, by: "hand" },
+        { id: lighthouse.id, title: lighthouse.title, setting: lighthouse.setting, suspects: 20, rooms: lighthouse.locations.length, actions: lighthouse.sessionCap, by: "hand" },
       ],
     });
   });

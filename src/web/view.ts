@@ -5,6 +5,7 @@ import type { Case, Text } from "../case/schema";
 import { gossipEvery } from "../game/gossip";
 import { NOTE_MARK, PROOF_RULES } from "../game/rules";
 import { actionsLeft, FREE_MISSES, freeMissesLeft, gossipDue, inspectionMenu, notebook, reveal, topicMenu, type Missing } from "../game/session";
+import { SHELF } from "./shelf";
 import type { SessionRecord } from "./sessions";
 
 /**
@@ -37,6 +38,12 @@ export interface CaseCard {
   suspects: number;
   rooms: number;
   actions: number;
+  /** Who wrote it: by hand, or Muse Ember. */
+  by: "hand" | "model";
+  /** For a case Muse Ember wrote: the turns the self-play detective took to solve it. */
+  solvedIn?: number;
+  /** Set on a case the shelf does not name: one on an author's own machine, not released. */
+  local?: true;
 }
 
 export interface View {
@@ -154,7 +161,27 @@ export interface Line {
 const UNKNOWN: Text = { en: "?", zh: "？" };
 
 export function caseCard(c: Case): CaseCard {
-  return { id: c.id, title: { ...c.title }, setting: { ...c.setting }, suspects: c.suspects.length, rooms: c.locations.length, actions: c.sessionCap };
+  const note = SHELF.find((n) => n.id === c.id);
+  return {
+    id: c.id,
+    title: { ...c.title },
+    setting: { ...c.setting },
+    suspects: c.suspects.length,
+    rooms: c.locations.length,
+    actions: c.sessionCap,
+    by: note?.by ?? "model",
+    ...(note?.solvedIn !== undefined ? { solvedIn: note.solvedIn } : {}),
+    ...(note ? {} : { local: true as const }),
+  };
+}
+
+/** The library's cards, in the shelf's order; cases the shelf does not name come last, as loaded. */
+export function libraryCards(cases: readonly Case[]): CaseCard[] {
+  const rank = (id: string) => {
+    const i = SHELF.findIndex((n) => n.id === id);
+    return i === -1 ? SHELF.length : i;
+  };
+  return cases.map((c, i) => ({ card: caseCard(c), i })).sort((a, b) => rank(a.card.id) - rank(b.card.id) || a.i - b.i).map((x) => x.card);
 }
 
 /** The handles of one session: how the page's names map to the case's, both ways. */
