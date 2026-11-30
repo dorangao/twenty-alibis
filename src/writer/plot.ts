@@ -152,7 +152,7 @@ export function skeletonMessages(brief: SkeletonBrief): ChatMessage[] {
       role: "user",
       content: [
         `Write the skeleton of a new case set in ${brief.theme}.`,
-        "- Three time slots, twenty minutes apart, written as clock times with four digits and a colon. Pick an hour that suits the setting.",
+        "- Three time slots, twenty minutes apart, written as clock times with four digits and a colon. Pick an hour that suits the setting. All three fall on the same side of midnight: the night never passes 00:00 between the first and the last.",
         `- ${brief.rooms} rooms that form one building. For each room list in "doors" the English names of the rooms it opens onto. Every room must be reachable.`,
         `- One victim, with a one-sentence cause of death that says what was used.`,
         `- "unseen": one sentence, shown to the player right after the cause, that says why nobody could see who did it, even a person standing in the same room at that moment. Other people may be in that room, so without this the story has a hole. Take the reason from this setting: something this particular place does, or something that is happening to it on this night, that would not fit a story set anywhere else. It is about the place, not about anyone: who did it and which room it happens in are not decided yet, so the reason must hold in any room of the building and point at nobody. It names no person, no job or role and no room, and gives no time of day.`,
@@ -166,7 +166,7 @@ export function skeletonMessages(brief: SkeletonBrief): ChatMessage[] {
         "- Every Chinese name is an ordinary Chinese name of two or three characters: a surname and a given name, written as one word with no space. It is the person's own Chinese name, not the English name spelled out in Chinese sounds.",
         "- No two Chinese names share two characters in a row, and no Chinese name contains a room's Chinese name.",
         "- No person's English name appears inside a room's name or another person's name.",
-        "- Room names are ordinary names written the normal way, with a space between the words: never two words run together, and never a describing word left standing alone where the name needs \"Room\" after it. Two or more rooms may end in the word \"Room\". Apart from \"Room\", no two rooms share a word.",
+        "- Room names are the names people in this building would use, written the normal way with a space between the words, never two words run together. Add the word \"Room\" only where the rest of the name is not a kind of room by itself; a name that already is one takes nothing more, and a describing word is never left standing alone where it needs \"Room\". Two or more rooms may end in the word \"Room\". Apart from \"Room\", no two rooms share a word.",
         "- A role never contains a person's name.",
       ].join("\n"),
     },

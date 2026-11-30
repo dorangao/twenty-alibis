@@ -25,8 +25,10 @@ import { skeletonProblems } from "./skeleton";
  * v2: the skeleton must say why nobody saw the act (`victim.unseen`). A skeleton saved under v1 has no such sentence and is refused.
  * v3: the same, asked without examples and for a reason that belongs to the setting. A v2 skeleton has the sentence and is still read.
  * v4: rooms may share the word "Room", and are asked for as ordinary names. Earlier skeletons are still read.
+ * v5: "Room" only where the rest of the name is not a room by itself (v4 gave "Kitchen Room" and "Lobby Room"),
+ *     and the three times on one side of midnight (v4 gave 23:40, 00:00, 00:20, which the slot check refuses).
  */
-export const WRITER_PROMPT_ID = "writer-v4";
+export const WRITER_PROMPT_ID = "writer-v5";
 /** Output limits per request, reasoning included. */
 // A twenty-person skeleton measured 3,900 to 5,100 output tokens, more than half of it reasoning.
 export const SKELETON_OUTPUT_TOKENS = 8_000;

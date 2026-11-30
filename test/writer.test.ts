@@ -481,7 +481,23 @@ describe("two rooms may share the word room, and a line must then say which room
     const prompt = skeletonMessages(brief).at(-1)!.content;
     expect(prompt).toContain('Two or more rooms may end in the word "Room". Apart from "Room", no two rooms share a word.');
     expect(prompt).toContain("never two words run together");
-    expect(prompt).not.toMatch(/Boiler|Luggage|Furnace/);
+    // v4 asked for "Room" too broadly and got "Kitchen Room" and "Lobby Room". "Room" is now only for a name that is not a room by itself.
+    expect(prompt).toContain('Add the word "Room" only where the rest of the name is not a kind of room by itself; a name that already is one takes nothing more');
+    // No example name to copy: the model repeats the examples it is shown.
+    expect(prompt).not.toMatch(/Boiler|Luggage|Furnace|Kitchen|Lobby|Library|Office/);
+  });
+
+  it("asks for three times on one side of midnight, which the slot check can accept", () => {
+    const prompt = skeletonMessages(brief).at(-1)!.content;
+    expect(prompt).toContain("All three fall on the same side of midnight: the night never passes 00:00 between the first and the last.");
+    // The check itself is unchanged: a night that crosses midnight is still refused, before the second request.
+    const issues = (slots: string[]) => {
+      const parsed = SkeletonSchema.safeParse({ ...lighthouseSkeleton, slots });
+      return parsed.success ? [] : parsed.error.issues.map((i) => i.message);
+    };
+    expect(issues(["23:40", "00:00", "00:20"])).toEqual(["time slots must be in order, each later than the last"]);
+    expect(issues(["00:10", "00:30", "00:50"])).toEqual([]);
+    expect(issues(["23:00", "23:20", "23:40"])).toEqual([]);
   });
 });
 
@@ -621,7 +637,7 @@ describe("what is wrong with a skeleton is known before the second request", () 
     expect(prompt).toContain("Take the reason from this setting");
     expect(prompt).not.toMatch(/smoke|lights failed|shutter/i);
     expect(prompt).toContain("It names no person, no job or role and no room, and gives no time of day.");
-    expect(WRITER_PROMPT_ID).toBe("writer-v4");
+    expect(WRITER_PROMPT_ID).toBe("writer-v5");
   });
 
   it("refuses a reason that names a suspect, a role, a room or a time", () => {
