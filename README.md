@@ -308,7 +308,7 @@ The deployed server reads its settings from the environment: `PUBLIC_ORIGIN` (th
 
 The tests copy the built function out of the repository, run it with plain Node and play a game against it (`test/deployed.test.ts`).
 
-Before the model is turned on for the deployed game, `npm run doctor:deployed -- --settings <file> --origin <site> --live` checks the host's settings as pulled from it: the origin, the envelope's name, the limit in force, the switch, whether paid requests are authorized, and how many requests the envelope's room lets be in flight at once. It decides "would a new game start with the model on?" by the same rule the server uses, asks the site itself with one GET, and compares the two. It reads only; it sends no model request and prints no secret.
+Before the model is turned on for the deployed game, `npm run doctor:deployed -- --settings <file> --origin <site> --limit-usd <dollars> --live` checks the host's settings as pulled from it: the origin, the envelope's name, the limit in force against the amount given, the switch, whether paid requests are authorized, and how many requests the envelope's room lets be in flight at once. It decides "would a new game start with the model on?" by the same rule the server uses, asks the site itself with one GET, and compares the two. It reads only; it sends no model request and prints no secret.
 
 这条命令按 Vercel 读取的目录结构写出 `.vercel/output/`：页面是静态文件，游戏接口是一个打包好的函数，另有一个路由文件把 `/api/*` 交给它。它不上传也不部署任何东西。函数用的就是开发服务器的那个 `handleRequest`，只是会话、访客额度和用量记录都保存在 Redis 里，因为托管平台上是许多彼此不共享内存的短命进程。
 
@@ -316,7 +316,7 @@ Before the model is turned on for the deployed game, `npm run doctor:deployed --
 
 测试会把构建出的函数复制到仓库之外，用普通的 Node 运行，并对它玩一局（`test/deployed.test.ts`）。
 
-在为部署版打开模型之前，`npm run doctor:deployed -- --settings <文件> --origin <站点> --live` 会检查从主机拉取的设置：站点、额度名、生效上限、总开关、是否已授权付费请求，以及按剩余额度最多能有几个请求同时在途。它用与服务器相同的规则判断"新开的游戏会不会打开模型"，再用一次 GET 询问站点本身，并比较两者。它只读取，不发起模型请求，也不打印任何密钥。
+在为部署版打开模型之前，`npm run doctor:deployed -- --settings <文件> --origin <站点> --limit-usd <金额> --live` 会检查从主机拉取的设置：站点、额度名、生效上限是否等于给定金额、总开关、是否已授权付费请求，以及按剩余额度最多能有几个请求同时在途。它用与服务器相同的规则判断"新开的游戏会不会打开模型"，再用一次 GET 询问站点本身，并比较两者。它只读取，不发起模型请求，也不打印任何密钥。
 
 ### The durable spend counter · 持久化的额度计数
 

@@ -94,6 +94,13 @@ describe("the deployed settings check", () => {
     expect(text(r)).toContain("SPEND_LIMIT_USD");
   });
 
+  it("compares the limit in force with the amount the operator expects", () => {
+    expect(check({ expect: { envelope: "deployed", limitNano: LIMIT } }).problems).toBe(0);
+    expect(check({ expect: { envelope: "deployed", limitNano: usdToNano(2) } }).problems).toBe(1);
+    // The lower of the two limits is the one in force.
+    expect(check({ store: read({}, usdToNano(2)), expect: { envelope: "deployed", limitNano: LIMIT } }).problems).toBe(1);
+  });
+
   it("compares with what the live site says", () => {
     expect(check({ live: { model: "off" } }).problems).toBe(1);
     expect(check({ live: { error: "timeout" } }).problems).toBe(1);

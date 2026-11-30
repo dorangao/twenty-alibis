@@ -1,7 +1,7 @@
 /**
  * Checks the deployed server's settings, without sending a model request.
  *
- *   npm run doctor:deployed -- --settings <file> [--origin <https origin>] [--envelope <name>] [--live]
+ *   npm run doctor:deployed -- --settings <file> [--origin <https origin>] [--envelope <name>] [--limit-usd <dollars>] [--live]
  *
  * The file is the host's settings as pulled from it (for example with `vercel env pull`).
  * They are read into this check only: nothing from `.env.local` is mixed in, and nothing is
@@ -15,6 +15,7 @@
  */
 import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
+import { dollarsToNano } from "../src/writer/run-limits";
 import { connectRedis } from "../src/spend/redis-client";
 import { EnvelopeCorruptError, EnvelopeNotInitializedError, RedisSpendStore } from "../src/spend/redis-store";
 import { readDeployedConfig } from "../src/web/deployed";
@@ -43,7 +44,13 @@ try {
   say("The settings file cannot be read.", "无法读取设置文件。");
   process.exit(2);
 }
-const expect = { envelope: option("--envelope") ?? "deployed", origin: option("--origin") };
+const limitUsd = option("--limit-usd");
+const limitNano = limitUsd === undefined ? undefined : dollarsToNano(limitUsd);
+if (limitNano === null) {
+  say("--limit-usd must be a dollar amount above zero, such as 2.50", "--limit-usd 必须是大于零的美元金额，例如 2.50");
+  process.exit(2);
+}
+const expect = { envelope: option("--envelope") ?? "deployed", origin: option("--origin"), limitNano };
 
 say("Twenty Alibis: deployed settings check (no model request is made)", "二十条口供：部署设置检查（不会发起模型请求）");
 console.log();
@@ -83,7 +90,7 @@ if (process.argv.includes("--live")) {
   if (!site) live = { error: "no-origin" };
   else {
     try {
-      const reply = await fetch(`${site}/api/cases`, { signal: AbortSignal.timeout(10_000) });
+      const reply = await fetch(`${site}/api/cases`, { signal: AbortSignal.timeout(10_000), redirect: "error" });
       if (!reply.ok) live = { error: "http" };
       else {
         const body = (await reply.json().catch(() => null)) as { model?: unknown } | null;

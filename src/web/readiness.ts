@@ -21,7 +21,7 @@ export type StoreState =
 export interface ReadinessInput {
   env: Env;
   /** What the operator means to run. The server itself accepts any envelope name. */
-  expect: { envelope: string; origin?: string | undefined };
+  expect: { envelope: string; origin?: string | undefined; limitNano?: number | undefined };
   /** The envelope as read from the server's Redis, or null when the settings could not be read. */
   store: StoreState | null;
   /** What the live site says about a new game, read with one GET; null when not asked. */
@@ -107,6 +107,10 @@ export function readiness(input: ReadinessInput): Readiness {
     const { totals, fixedNano } = store;
     const effective = Math.min(config.limitNano, fixedNano);
     ok(`envelope: fixed limit ${usd(fixedNano)}; in force ${usd(effective)}`, `额度：固定上限 ${usd(fixedNano)}；生效上限 ${usd(effective)}`);
+    const wanted = input.expect.limitNano;
+    if (wanted === undefined) note("limit in force not compared with an amount (give --limit-usd)", "生效上限未与预期金额比较（可用 --limit-usd 指定）");
+    else if (effective === wanted) ok(`limit in force equals --limit-usd (${usd(wanted)})`, `生效上限等于 --limit-usd（${usd(wanted)}）`);
+    else bad(`limit in force is ${usd(effective)}, not --limit-usd (${usd(wanted)})`, `生效上限是 ${usd(effective)}，不是 --limit-usd（${usd(wanted)}）`);
     if (fixedNano !== config.limitNano) note("SPEND_LIMIT_USD differs from the fixed limit; the lower one applies", "SPEND_LIMIT_USD 与固定上限不同，以较低者为准");
     if (store.consistent) ok("record: the totals equal what the attempt records add up to", "账目：合计与逐笔记录一致");
     else bad("record: the totals do not match the attempt records", "账目：合计与逐笔记录不一致");
@@ -133,9 +137,9 @@ export function readiness(input: ReadinessInput): Readiness {
   const live = input.live;
   if (live && "error" in live) bad(`live site: could not read it (${live.error})`, `线上站点：无法读取（${live.error}）`);
   else if (live) {
-    if (live.model === newGame) ok(`live site: says the model is ${live.model}, as these settings predict`, `线上站点：模型${live.model === "on" ? "打开" : "关闭"}，与预期一致`);
-    else if (newGame === "off" && off.every((reason) => reason === "key")) note(`live site: says the model is ${live.model}; the difference is the key, which is on the host but not in these settings`, `线上站点：模型${live.model === "on" ? "打开" : "关闭"}；密钥在主机上，不在这些设置里`);
-    else bad(`live site: says the model is ${live.model}, but these settings predict ${newGame}`, `线上站点：模型${live.model === "on" ? "打开" : "关闭"}，与预期不符`);
+    if (live.model === newGame) ok(`live site (observed, may be up to 5 s old): says the model is ${live.model}, as these settings predict`, `线上站点：模型${live.model === "on" ? "打开" : "关闭"}，与预期一致`);
+    else if (newGame === "off" && off.every((reason) => reason === "key")) note(`live site (observed, may be up to 5 s old): says the model is ${live.model}; the difference is the key, which is on the host but not in these settings`, `线上站点：模型${live.model === "on" ? "打开" : "关闭"}；密钥在主机上，不在这些设置里`);
+    else bad(`live site (observed, may be up to 5 s old): says the model is ${live.model}, but these settings predict ${newGame}`, `线上站点：模型${live.model === "on" ? "打开" : "关闭"}，与预期不符`);
   }
 
   const liveModel = live && "model" in live ? live.model : null;
